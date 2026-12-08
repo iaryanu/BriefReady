@@ -39,7 +39,7 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let ringMode = 'landing';
-  window.briefReadySetRingMode = (mode) => { ringMode = mode === 'workspace' ? 'workspace' : 'landing'; document.querySelector('.ambient-sky')?.classList.toggle('is-workspace', ringMode === 'workspace'); pointer.down = false; pointer.charge = 0; };
+  window.briefReadySetRingMode = (mode) => { ringMode = mode === 'workspace' ? 'workspace' : 'landing'; document.querySelector('.ambient-sky')?.classList.toggle('is-workspace', ringMode === 'workspace'); pointer.down = false; pointer.charge = 0; pointer.seen = false; if (ringMode === 'workspace') { particles.length = 0; ripples.length = 0; comets.length = 0; flashes.length = 0; } };
   document.querySelector('.ambient-sky')?.classList.remove('is-workspace');
   const TAU = Math.PI * 2;
 
@@ -783,11 +783,18 @@
     } else {
       // Quiet workspace mode: fixed, centered rings only. No cursor-following or particles.
       const cx = width * 0.5, cy = height * 0.5;
-      const pulse = 1 + Math.sin(clock * 0.45) * 0.012;
-      [74, 102, 132].forEach((radius, i) => {
-        ctx.beginPath(); ctx.arc(cx, cy, radius * pulse, 0, TAU);
-        ctx.strokeStyle = i === 1 ? 'rgba(232,201,155,0.055)' : 'rgba(204,124,128,0.045)';
-        ctx.lineWidth = 1; ctx.stroke();
+      const pulse = 1 + Math.sin(clock * 0.22) * 0.004;
+      // Slow, low-contrast orbital rings stay centred in the viewport while the page scrolls.
+      [76, 108, 142].forEach((radius, i) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(clock * (i % 2 ? -0.035 : 0.025) + i * 0.7);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * pulse, i * 0.7, i * 0.7 + Math.PI * (1.42 + i * 0.08));
+        ctx.strokeStyle = i === 1 ? 'rgba(232,201,155,0.075)' : 'rgba(204,124,128,0.06)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
       });
       topCtx.clearRect(0, 0, width, height);
     }
