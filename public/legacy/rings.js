@@ -39,7 +39,18 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let ringMode = 'landing';
-  window.briefReadySetRingMode = (mode) => { ringMode = mode === 'workspace' ? 'workspace' : 'landing'; document.querySelector('.ambient-sky')?.classList.toggle('is-workspace', ringMode === 'workspace'); pointer.down = false; pointer.charge = 0; pointer.seen = false; if (ringMode === 'workspace') { particles.length = 0; ripples.length = 0; comets.length = 0; flashes.length = 0; } };
+  window.briefReadySetRingMode = (mode) => {
+    const nextMode = mode === 'workspace' ? 'workspace' : 'landing';
+    if (nextMode === ringMode) return;
+    ringMode = nextMode;
+    document.querySelector('.ambient-sky')?.classList.toggle('is-workspace', ringMode === 'workspace');
+    pointer.down = false; pointer.charge = 0; pointer.seen = false; pointer.lastMove = 0;
+    particles.length = 0; ripples.length = 0; comets.length = 0; flashes.length = 0;
+    // Clear stale cursor/background frames immediately so a mode switch never flashes old rings.
+    ctx.clearRect(0, 0, width, height);
+    topCtx.clearRect(0, 0, width, height);
+    topCanvas.style.opacity = ringMode === 'workspace' ? '0' : '.85';
+  };
   document.querySelector('.ambient-sky')?.classList.remove('is-workspace');
   const TAU = Math.PI * 2;
 
@@ -362,7 +373,7 @@
       pointer.lastTrailX = x;
       pointer.lastTrailY = y;
     }
-    pointer.seen = true;
+    pointer.seen = true; if (ringMode === 'landing') topCanvas.style.opacity = '.85';
     pointer.x = x;
     pointer.y = y;
     pointer.lastMove = now;
@@ -394,7 +405,7 @@
     const y = event.clientY;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     const now = performance.now();
-    pointer.seen = true;
+    pointer.seen = true; if (ringMode === 'landing') topCanvas.style.opacity = '.85';
     pointer.x = x;
     pointer.y = y;
     pointer.lastMove = now;
@@ -791,7 +802,7 @@
         ctx.rotate(clock * (i % 2 ? -0.035 : 0.025) + i * 0.7);
         ctx.beginPath();
         ctx.arc(0, 0, radius * pulse, i * 0.7, i * 0.7 + Math.PI * (1.42 + i * 0.08));
-        ctx.strokeStyle = i === 1 ? 'rgba(232,201,155,0.075)' : 'rgba(204,124,128,0.06)';
+        ctx.strokeStyle = i === 1 ? 'rgba(232,201,155,0.13)' : 'rgba(204,124,128,0.105)';
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
