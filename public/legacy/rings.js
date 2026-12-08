@@ -38,6 +38,9 @@
   if (!topCtx) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let ringMode = 'landing';
+  window.briefReadySetRingMode = (mode) => { ringMode = mode === 'workspace' ? 'workspace' : 'landing'; document.querySelector('.ambient-sky')?.classList.toggle('is-workspace', ringMode === 'workspace'); pointer.down = false; pointer.charge = 0; };
+  document.querySelector('.ambient-sky')?.classList.remove('is-workspace');
   const TAU = Math.PI * 2;
 
   // Burgundy and buttercream palette.
@@ -774,12 +777,21 @@
     topCtx.clearRect(0, 0, width, height);
 
     ctx.globalCompositeOperation = 'lighter';
-    drawGroups(clock);
-    drawRipples(dt);
-    drawComets(dt);
+    if (ringMode === 'landing') {
+      drawGroups(clock); drawRipples(dt); drawComets(dt);
+      drawCursorLayer(dt, clock, now);
+    } else {
+      // Quiet workspace mode: fixed, centered rings only. No cursor-following or particles.
+      const cx = width * 0.5, cy = height * 0.5;
+      const pulse = 1 + Math.sin(clock * 0.45) * 0.012;
+      [74, 102, 132].forEach((radius, i) => {
+        ctx.beginPath(); ctx.arc(cx, cy, radius * pulse, 0, TAU);
+        ctx.strokeStyle = i === 1 ? 'rgba(232,201,155,0.055)' : 'rgba(204,124,128,0.045)';
+        ctx.lineWidth = 1; ctx.stroke();
+      });
+      topCtx.clearRect(0, 0, width, height);
+    }
     ctx.globalCompositeOperation = 'source-over';
-
-    drawCursorLayer(dt, clock, now);
 
     raf = requestAnimationFrame(animate);
   }
