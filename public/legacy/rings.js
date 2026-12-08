@@ -792,18 +792,32 @@
       drawGroups(clock); drawRipples(dt); drawComets(dt);
       drawCursorLayer(dt, clock, now);
     } else {
-      // Quiet workspace mode: fixed, centered rings only. No cursor-following or particles.
-      const cx = width * 0.5, cy = height * 0.5;
-      const pulse = 1 + Math.sin(clock * 0.22) * 0.004;
-      // Slow, low-contrast orbital rings stay centred in the viewport while the page scrolls.
-      [76, 108, 142].forEach((radius, i) => {
+      // Demo-only ambient ornaments: small elliptical loop marks, fixed to the viewport.
+      // They rotate slowly in place; no cursor tracking, ripples, stars or large central rings.
+      const loops = [
+        [0.22, 0.22, 24, 11, 0.16],
+        [0.73, 0.18, 34, 13, -0.12],
+        [0.91, 0.43, 25, 10, 0.18],
+        [0.17, 0.68, 31, 12, -0.15],
+        [0.57, 0.83, 23, 9, 0.14],
+        [0.84, 0.79, 36, 14, -0.11]
+      ];
+      loops.forEach(([px, py, rx, ry, speed], i) => {
+        const x = width * px;
+        const y = height * py;
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(clock * (i % 2 ? -0.035 : 0.025) + i * 0.7);
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * pulse, i * 0.7, i * 0.7 + Math.PI * (1.42 + i * 0.08));
-        ctx.strokeStyle = i === 1 ? 'rgba(232,201,155,0.13)' : 'rgba(204,124,128,0.105)';
+        ctx.translate(x, y);
+        ctx.rotate(clock * speed + i * 0.62);
         ctx.lineWidth = 1;
+        ctx.strokeStyle = i % 2
+          ? 'rgba(232,201,155,0.20)'
+          : 'rgba(204,124,128,0.19)';
+        // Two offset elliptical arcs create an open, linked-loop motif rather than circles.
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, -0.18, Math.PI * 1.52);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(5, -2, rx * 0.72, ry * 0.72, 0, Math.PI * 0.82, Math.PI * 2.18);
         ctx.stroke();
         ctx.restore();
       });
