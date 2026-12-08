@@ -911,3 +911,31 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
 .team-avatar svg{display:block;width:23px;height:23px;margin:auto;justify-self:center;align-self:center}
 @media(max-width:900px){.landing{min-height:0;padding-top:30px;padding-bottom:18px;gap:28px}}
 @media(max-width:640px){.landing{padding:28px 19px 12px}.demo-manual{padding:22px 19px 8px}}
+
+/* Role selection and clean ambient-ring mode transitions */
+.demo-entry-grid.role-demo-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:24px 0 18px}
+.role-demo-grid .demo-entry{width:100%;min-height:76px;text-align:left}
+.role-demo-grid .demo-entry>span{min-width:0;flex:1}
+.role-demo-grid .demo-entry b{display:block}
+.role-demo-grid .demo-entry small{display:block;white-space:normal;line-height:1.45;margin-top:4px}
+.ambient-sky.is-workspace #ambient-rings-canvas{opacity:.42}
+.ambient-sky.is-workspace{background:radial-gradient(ellipse 38% 34% at 50% 50%,rgba(129,47,72,.11),transparent 76%),linear-gradient(160deg,#1d0a12 0%,#2d0f1d 52%,#3b1426 100%)}
+.ambient-sky #ambient-rings-canvas{transition:opacity .18s ease}
+@media(min-width:900px){.role-demo-grid{max-width:440px}}
+@media(max-width:640px){.role-demo-grid .demo-entry{min-height:70px}}
+
+/* Landing: compact demo manual above the hero */
+.public-shell>.demo-manual{max-width:1240px;padding:16px 34px 4px;margin:0 auto}
+.public-shell>.demo-manual .public-section-head{margin-bottom:10px}
+.public-shell>.demo-manual .public-section-head h2{font-size:clamp(23px,2.5vw,30px);margin:5px 0}
+.public-shell>.demo-manual .public-section-head p{font-size:10px}
+.public-shell>.demo-manual .manual-grid{gap:9px}
+.public-shell>.demo-manual .manual-card{padding:12px 14px;min-height:74px}
+.public-shell>.demo-manual .manual-card summary b{font-size:11px}
+.public-shell>.demo-manual .manual-card summary span{font-size:9px}
+.public-shell>.demo-manual .manual-card p{font-size:10px;line-height:1.6}
+.public-shell>.landing{padding-top:24px}
+@media(max-width:640px){
+ .public-shell>.demo-manual{padding:14px 19px 2px}
+ .public-shell>.landing{padding-top:18px}
+}
