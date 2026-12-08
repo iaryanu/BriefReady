@@ -33,7 +33,7 @@ Put your Gemini key in `.env.local`:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Then run:
@@ -73,7 +73,7 @@ Gemini flags gaps; it does not silently fill them. The user remains responsible 
 4. Keep the framework preset as **Next.js** and root directory as the project root.
 5. In **Project Settings → Environment Variables**, add:
    - `GEMINI_API_KEY` — required
-   - `GEMINI_MODEL` — optional; defaults to `gemini-2.5-flash`
+   - `GEMINI_MODEL` — optional; defaults to `gemini-3.5-flash-lite`
 6. Deploy. No Supabase project, database, SQL setup, or separate backend deployment is required.
 
 After changing environment variables, redeploy the Vercel project.
