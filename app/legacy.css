@@ -858,3 +858,56 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
 .demo-entry-grid.single-demo{grid-template-columns:1fr}
 @media(max-width:860px){.manual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.manual-grid{grid-template-columns:1fr}.flow-card summary{min-height:160px}.demo-manual{padding:45px 19px 12px}}
+
+/* BriefReady UX refinement: auth spacing and expandable explainer cards */
+.auth-box .back-link{display:flex;width:max-content;max-width:100%;position:relative;z-index:1;margin:0 0 18px;padding:4px 0;line-height:1.4}
+.auth-box .auth-eyebrow{display:block;clear:both;margin:0 0 12px;line-height:1.5}
+.auth-box h1{clear:both}
+.manual-grid{align-items:stretch}
+.manual-card{min-height:112px}
+.manual-card summary{display:block;min-height:50px}
+.manual-card summary::after{content:"＋";float:right;color:#e8c99b;font-size:16px;margin-top:-18px}
+.manual-card[open] summary::after{content:"−"}
+.manual-card p{font-size:11px;line-height:1.75}
+.flow-card{padding:0;min-height:0;overflow:hidden;background:rgba(45,14,26,.88);border:1px solid rgba(232,201,155,.2);color:#fbf0e6}
+.flow-card summary{cursor:pointer;list-style:none;padding:19px;min-height:155px}
+.flow-card summary::-webkit-details-marker{display:none}
+.flow-card summary>span:first-child{font:500 22px var(--serif);color:#d7c39e;float:right}
+.flow-card summary .flow-icon{background:rgba(232,201,155,.12);color:#e8c99b}
+.flow-card summary h3{color:#fbf0e6}
+.flow-card summary p{color:#d0c1bd;font-size:11px}
+.flow-card summary small{display:block;margin-top:12px;color:#d7c39e;font-size:9px}
+.flow-card summary small::after{content:"  ＋"}
+.flow-card[open] summary small::after{content:"  −"}
+.flow-card .flow-extra{padding:0 19px 18px;color:#e0d1ca;font-size:11px;line-height:1.75}
+.flow-card[open]{border-color:rgba(232,201,155,.48);background:rgba(55,17,32,.96)}
+.principle-grid .principle-card{background:rgba(45,14,26,.88);border:1px solid rgba(232,201,155,.2);border-radius:16px;padding:19px;color:#fbf0e6}
+.principle-card summary{cursor:pointer;list-style:none}
+.principle-card summary::-webkit-details-marker{display:none}
+.principle-card summary .principle-icon{background:rgba(232,201,155,.12);color:#e8c99b}
+.principle-card h3{color:#fbf0e6}
+.principle-card .expand-hint{display:block;margin-top:10px;color:#d7c39e;font-size:9px}
+.principle-card .expand-hint::after{content:"  ＋"}
+.principle-card[open] .expand-hint::after{content:"  −"}
+.principle-card p{margin-top:13px;padding-top:12px;border-top:1px solid rgba(232,201,155,.16);color:#d0c1bd;font-size:11px;line-height:1.75}
+.ambient-sky.is-workspace #ambient-rings-canvas{opacity:.18}
+.ambient-sky.is-workspace{background:radial-gradient(ellipse 32% 30% at 50% 50%,rgba(129,47,72,.08),transparent 78%),linear-gradient(160deg,#1d0a12 0%,#2d0f1d 52%,#3b1426 100%)}
+@media(max-width:860px){.flow-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.principle-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.flow-cards{grid-template-columns:1fr}.manual-grid{grid-template-columns:1fr}.auth-box .back-link{margin-bottom:16px}}
+
+
+/* Final landing-page spacing and interaction polish */
+.landing{min-height:0;padding-top:42px;padding-bottom:22px;gap:44px}
+.landing-copy{padding-top:8px;padding-bottom:12px}
+.demo-manual{padding-top:26px;padding-bottom:10px}
+.demo-manual .public-section-head{margin-bottom:18px}
+.manual-card{min-height:104px;padding:17px 18px}
+.manual-card summary{position:relative;padding-right:24px;cursor:pointer}
+.manual-card summary::after{content:"＋";position:absolute;right:0;top:0;float:none;margin:0;color:#e8c99b;font-size:16px;line-height:1}
+.manual-card[open] summary::after{content:"−"}
+.manual-card[open] p{display:block;animation:teamReveal .2s ease both}
+.team-member>summary{align-items:center}
+.team-avatar{display:grid;place-items:center;align-self:center;margin-top:auto;margin-bottom:auto}
+.team-avatar svg{display:block;width:23px;height:23px;margin:auto;justify-self:center;align-self:center}
+@media(max-width:900px){.landing{min-height:0;padding-top:30px;padding-bottom:18px;gap:28px}}
+@media(max-width:640px){.landing{padding:28px 19px 12px}.demo-manual{padding:22px 19px 8px}}
