@@ -1100,3 +1100,19 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(max-width:860px){
   .public-shell .public-links{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center}
 }
+
+/* Landing section controls: real buttons, independent of the #/home route hash */
+.public-shell .public-nav{position:relative;z-index:100}
+.public-shell .public-links{position:relative;z-index:101;display:flex;align-items:center;gap:clamp(14px,2.2vw,30px)}
+.public-shell .public-links button{
+  appearance:none;border:0;background:transparent;color:inherit;
+  font:inherit;font-size:12px;font-weight:700;padding:10px 2px;
+  min-height:40px;white-space:nowrap;cursor:pointer;pointer-events:auto;
+  position:relative;z-index:102
+}
+.public-shell .public-links button:hover{color:#fff}
+.public-shell .public-links button:focus-visible{outline:2px solid rgba(232,201,155,.75);outline-offset:4px;border-radius:5px}
+@media(max-width:860px){
+ .public-shell .public-links{flex-wrap:wrap;justify-content:center;gap:6px 14px}
+ .public-shell .public-links button{font-size:11px}
+}
