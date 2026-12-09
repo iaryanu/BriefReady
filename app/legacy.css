@@ -1076,3 +1076,10 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
 
 /* Demo pages: centred, fixed ambient ring dial; homepage keeps its own animation */
 .ambient-sky.is-workspace #ambient-rings-canvas{opacity:.72}
+
+/* Fix landing navigation anchors: allow document scrolling and keep targets clear. */
+.public-shell{overflow:visible}
+.public-nav{position:relative;z-index:20}
+.public-links{position:relative;z-index:21}
+.public-links a{position:relative;z-index:22;display:inline-flex;align-items:center;min-height:36px;padding:4px 0;cursor:pointer;pointer-events:auto}
+#demo-manual,#how-it-works,#why-briefready,#team{scroll-margin-top:24px}
