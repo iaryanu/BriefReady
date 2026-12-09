@@ -977,3 +977,65 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
 
 /* Subtle demo-only linked loops; landing-page ring animation remains unchanged */
 .ambient-sky.is-workspace #ambient-rings-canvas{opacity:.62}
+
+/* Demo-only loop ornaments INSIDE workspace cards and panels */
+.app-shell .metric-card,
+.app-shell .panel,
+.app-shell .welcome-strip,
+.app-shell .quick-action,
+.app-shell .brief-row,
+.app-shell .proposal-card,
+.app-shell .insight-card,
+.app-shell .project-card,
+.app-shell .profile-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.app-shell .metric-card::after,
+.app-shell .panel::after,
+.app-shell .welcome-strip::after,
+.app-shell .quick-action::after,
+.app-shell .proposal-card::after,
+.app-shell .insight-card::after,
+.app-shell .project-card::after,
+.app-shell .profile-card::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:92px;
+  height:42px;
+  right:16px;
+  top:14px;
+  border:1px solid rgba(220,166,160,.16);
+  border-radius:50%;
+  transform:rotate(-24deg);
+  animation:briefReadyCardLoop 24s linear infinite;
+  pointer-events:none;
+}
+.app-shell .metric-card:nth-child(even)::after,
+.app-shell .quick-action:nth-child(even)::after,
+.app-shell .proposal-card:nth-child(even)::after,
+.app-shell .project-card:nth-child(even)::after{
+  width:68px;height:32px;right:24px;top:auto;bottom:16px;
+  border-color:rgba(232,201,155,.17);
+  animation-duration:31s;
+  animation-direction:reverse;
+}
+.app-shell .panel::after{
+  width:128px;height:54px;right:22px;top:18px;
+  border-color:rgba(232,201,155,.10);
+}
+.app-shell .welcome-strip::after{
+  width:110px;height:46px;right:28px;top:20px;
+  border-color:rgba(220,166,160,.13);
+}
+@keyframes briefReadyCardLoop{
+  from{transform:rotate(-24deg)}
+  to{transform:rotate(336deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .metric-card::after,.app-shell .panel::after,.app-shell .welcome-strip::after,
+  .app-shell .quick-action::after,.app-shell .proposal-card::after,.app-shell .insight-card::after,
+  .app-shell .project-card::after,.app-shell .profile-card::after{animation:none}
+}

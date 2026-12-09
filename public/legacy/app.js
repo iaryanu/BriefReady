@@ -211,29 +211,113 @@ function renderDetailPage(){const b=getBrief(appState.detailId);if(!b)return `<d
  <aside class="detail-aside"><div class="detail-side-sticky">${isRecruiter?`<section class="panel apply-panel"><span class="eyebrow">PROJECT CONTROL</span><h3>Keep scope visible.</h3><p>Your project is shared with freelancers. Use the proposal list to choose who moves forward.</p><div class="divider"></div><div class="field"><label>PROJECT STATUS</label><select id="brief-status" class="input"><option value="open" ${b.status==='open'?'selected':''}>Open for proposals</option><option value="in_progress" ${b.status==='in_progress'?'selected':''}>In progress</option><option value="completed" ${b.status==='completed'?'selected':''}>Completed</option></select></div><button class="btn btn-primary btn-block" style="margin-top:13px" data-action="save-brief-status" data-id="${esc(b.id)}">Update status</button><div class="divider"></div><div class="status-line">${icon('users',14)} ${proposalList.length} freelancer response(s)</div><div class="status-line" style="margin-top:8px">${icon('clock',14)} Published ${dateLabel(b.createdAt)}</div></section>`:
  `<section class="panel apply-panel"><span class="eyebrow">YOUR NEXT STEP</span><h3>${mine?'Proposal submitted':'Interested in this project?'}</h3>${mine?`<p>Your proposal is linked to this verified brief. The recruiter can review your approach and questions.</p>${statusPill(mine.status)}<div class="divider"></div><b class="small">Your proposal</b><p style="white-space:pre-wrap">${esc(mine.message)}</p>`:`<p>Raise the right questions before you commit. Your draft uses confirmed details only.</p><form id="proposal-form"><div class="field"><label for="proposal-questions">QUESTIONS FOR THE CLIENT</label><textarea id="proposal-questions" name="questions" rows="6">${esc(proposalQs)}</textarea></div><div class="field" style="margin-top:13px"><label for="proposal-message">YOUR PROPOSAL</label><textarea class="proposal-textarea" id="proposal-message" name="message" rows="8">${esc(proposalText)}</textarea></div><button class="btn btn-primary btn-block" type="submit" style="margin-top:13px">Send proposal ${icon('send',14)}</button></form>`}</section>`}</div></aside></div>`;}
 
-function navigate(page){appState.page=page;appState.detailId=null;appState.mobileNav=false;render();}
-function switchWorkspace(){appState.workspace=appState.workspace==='recruiter'?'freelancer':'recruiter';if(appState.user){appState.user.role=appState.workspace;if(!appState.user.custom)appState.user.name=appState.workspace==='recruiter'?'Meera Shah':'Sam Patel';}appState.page=appState.workspace==='recruiter'?'overview':'discover';appState.detailId=null;render();toast(`Switched to ${appState.workspace} workspace.`);}
-function signIn(role,name,email,custom=false){window.briefReadySetRingMode?.('workspace');appState.workspace=role;appState.user={name,role,email,custom};appState.page=role==='recruiter'?'overview':'discover';appState.analysis=null;appState.detailId=null;render();toast(`Welcome to BriefReady, ${name.split(' ')[0]}.`);}
+function resetViewportScroll(){
+  // Views share one document, so explicitly reset the document scroll on major transitions.
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop=0;
+  document.body.scrollTop=0;
+  requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;});
+}
+function navigate(page){appState.page=page;appState.detailId=null;appState.mobileNav=false;render();resetViewportScroll();}
+function switchWorkspace(){appState.workspace=appState.workspace==='recruiter'?'freelancer':'recruiter';if(appState.user){appState.user.role=appState.workspace;if(!appState.user.custom)appState.user.name=appState.workspace==='recruiter'?'Meera Shah':'Sam Patel';}appState.page=appState.workspace==='recruiter'?'overview':'discover';appState.detailId=null;render();resetViewportScroll();toast(`Switched to ${appState.workspace} workspace.`);}
+function signIn(role,name,email,custom=false){window.briefReadySetRingMode?.('workspace');appState.workspace=role;appState.user={name,role,email,custom};appState.page=role==='recruiter'?'overview':'discover';appState.analysis=null;appState.detailId=null;render();resetViewportScroll();toast(`Welcome to BriefReady, ${name.split(' ')[0]}.`);}
 function publishBrief(){const r=appState.analysis;if(!r){toast('Analyse a request before publishing.','error');return;}const id=`br-${Date.now()}`;const title=r.title.slice(0,58)||'New project brief';const brief={id,owner:'recruiter',ownerName:currentName(),title,summary:r.summary,createdAt:Date.now(),status:'open',sample:false,result:r,brief:appState.briefText||makeBrief(r.text,r),checklist:appState.checklist.map(c=>({...c})),questions:appState.questions.filter(Boolean),tags:r.features.slice(0,4),budget:r.items.find(i=>i.point==='Budget'&&i.label==='Confirmed')?.quote||'To be discussed'};data.briefs.unshift(brief);saveData();appState.detailId=id;appState.page='detail';appState.analysis=null;appState.createText='';appState.briefText='';appState.questions=[];appState.checklist=[];render();toast('Your brief is live in the shared freelancer feed.');}
 function updateProposalStatus(id,status){const p=data.proposals.find(x=>x.id===id);if(!p)return;p.status=status;if(status==='accepted'){const b=getBrief(p.briefId);if(b)b.status='in_progress';}saveData();render();toast(status==='accepted'?'Proposal accepted. Project marked in progress.':'Proposal declined.');}
 function saveStatus(id){const b=getBrief(id);const sel=$('#brief-status');if(!b||!sel)return;b.status=sel.value;saveData();render();toast('Project status updated.');}
 function toggleSave(id){data.saved=data.saved.includes(id)?data.saved.filter(x=>x!==id):[...data.saved,id];saveData();render();toast(data.saved.includes(id)?'Brief saved to your shortlist.':'Brief removed from your shortlist.');}
 function showModal(title,body,actionLabel,action){appState.modal={title,body,actionLabel,action};render();}
 function resetDemo(){localStorage.removeItem(STORE_KEY);data=defaultData();appState={...appState,user:null,page:'overview',workspace:'recruiter',mobileNav:false,createText:'',analysis:null,briefText:'',questions:[],checklist:[],query:'',sort:'newest',detailId:null,authMode:'welcome',selectedRole:'recruiter',modal:null,profileDraft:null};render();toast('Demo data reset to the original sample.');}
-function render(){const root=$('#app');if(!appState.user){window.briefReadySetRingMode?.('landing');root.innerHTML=appState.authMode==='welcome'?renderLanding():renderAuth();}else{window.briefReadySetRingMode?.('workspace');root.innerHTML=renderApp();}if(appState.modal){const m=appState.modal;root.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" data-action="dismiss-modal"><section class="modal" role="dialog" aria-modal="true"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><div class="modal-actions"><button class="btn btn-secondary btn-sm" data-action="dismiss-modal">Cancel</button><button class="btn btn-primary btn-sm" data-action="confirm-modal">${esc(m.actionLabel||'Continue')}</button></div></section></div>`);}}
+
+// Browser-history routing for the single-shell demo. Each visible view gets its own
+// history entry, so Back/Forward works naturally without losing the local demo session.
+let briefReadyLastRouteKey = null;
+let briefReadyRestoringHistory = false;
+function briefReadyRouteSnapshot(){
+  return {
+    user: appState.user ? {...appState.user} : null,
+    page: appState.page,
+    workspace: appState.workspace,
+    authMode: appState.authMode,
+    detailId: appState.detailId,
+    scrollY: window.scrollY || document.documentElement.scrollTop || 0
+  };
+}
+function briefReadyRouteKey(route){
+  return JSON.stringify([!!route.user, route.user?.id || route.user?.email || '', route.workspace, route.page, route.detailId, route.authMode]);
+}
+function briefReadyRouteUrl(route){
+  if(!route.user) return route.authMode && route.authMode !== 'welcome' ? `#/account/${route.authMode}` : '#/home';
+  return `#/${route.workspace}/${route.page}${route.detailId ? `/${encodeURIComponent(route.detailId)}` : ''}`;
+}
+function briefReadySyncHistory(){
+  const route = briefReadyRouteSnapshot();
+  const key = briefReadyRouteKey(route);
+  if(briefReadyRestoringHistory) {
+    briefReadyLastRouteKey = key;
+    return;
+  }
+  const state = {...(history.state || {}), briefReadyRoute: route};
+  if(briefReadyLastRouteKey === null) {
+    history.replaceState(state, '', briefReadyRouteUrl(route));
+  } else if(key !== briefReadyLastRouteKey) {
+    history.pushState(state, '', briefReadyRouteUrl(route));
+  } else {
+    history.replaceState(state, '', briefReadyRouteUrl(route));
+  }
+  briefReadyLastRouteKey = key;
+}
+window.addEventListener('popstate', event => {
+  const route = event.state?.briefReadyRoute;
+  if(!route) {
+    // If the user navigates to a history entry from before BriefReady routing,
+    // return to the public landing view rather than leaving the app in a stale state.
+    appState.user = null;
+    appState.authMode = 'welcome';
+    appState.page = 'overview';
+    appState.workspace = 'recruiter';
+    appState.detailId = null;
+    briefReadyRestoringHistory = true;
+    render();
+    briefReadyRestoringHistory = false;
+    resetViewportScroll();
+    return;
+  }
+  appState.user = route.user ? {...route.user} : null;
+  appState.workspace = route.workspace || route.user?.role || 'recruiter';
+  appState.page = route.page || (appState.workspace === 'recruiter' ? 'overview' : 'discover');
+  appState.authMode = route.authMode || 'welcome';
+  appState.detailId = route.detailId || null;
+  appState.modal = null;
+  briefReadyRestoringHistory = true;
+  render();
+  briefReadyRestoringHistory = false;
+  briefReadyLastRouteKey = briefReadyRouteKey(route);
+  requestAnimationFrame(() => {
+    window.scrollTo(0, Number(route.scrollY) || 0);
+    document.documentElement.scrollTop = Number(route.scrollY) || 0;
+    document.body.scrollTop = Number(route.scrollY) || 0;
+  });
+});
+window.addEventListener('scroll', () => {
+  if(!briefReadyLastRouteKey || briefReadyRestoringHistory || !history.state?.briefReadyRoute) return;
+  const route = {...history.state.briefReadyRoute, scrollY: window.scrollY || document.documentElement.scrollTop || 0};
+  history.replaceState({...history.state, briefReadyRoute: route}, '', location.href);
+}, {passive:true});
+
+function render(){briefReadySyncHistory();const root=$('#app');if(!appState.user){window.briefReadySetRingMode?.('landing');root.innerHTML=appState.authMode==='welcome'?renderLanding():renderAuth();}else{window.briefReadySetRingMode?.('workspace');root.innerHTML=renderApp();}if(appState.modal){const m=appState.modal;root.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" data-action="dismiss-modal"><section class="modal" role="dialog" aria-modal="true"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><div class="modal-actions"><button class="btn btn-secondary btn-sm" data-action="dismiss-modal">Cancel</button><button class="btn btn-primary btn-sm" data-action="confirm-modal">${esc(m.actionLabel||'Continue')}</button></div></section></div>`);}}
 
 /* Event delegation — no inline handlers and no external integrations. */
 document.addEventListener('click',event=>{
  const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;const id=target.dataset.id;
  switch(action){
-  case'go-home':{event.preventDefault();window.briefReadySetRingMode?.('landing');const hadAuth=!!appState.user?.custom;appState.user=null;appState.authMode='welcome';appState.modal=null;render();if(hadAuth)void window.briefReadyBackend?.auth.signOut();break;}
+  case'go-home':{event.preventDefault();window.briefReadySetRingMode?.('landing');const hadAuth=!!appState.user?.custom;appState.user=null;appState.authMode='welcome';appState.modal=null;render();resetViewportScroll();if(hadAuth)void window.briefReadyBackend?.auth.signOut();break;}
   case'show-auth':event.preventDefault();appState.authMode='signin';render();break;
   case'show-signup':event.preventDefault();appState.authMode='signup';render();break;
   case'back-auth':appState.authMode='signin';render();break;
   case'demo-login':{const role=target.dataset.role;signIn(role,role==='recruiter'?'Meera Shah':'Sam Patel',role==='recruiter'?'meera@briefready.demo':'sam@briefready.demo');break;}
-  case'demo-view-brief':{signIn('recruiter','Meera Shah','meera@briefready.demo');appState.createText=sampleRequest;appState.analysis=null;appState.detailId=null;appState.page='create';render();break;}
+  case'demo-view-brief':{signIn('recruiter','Meera Shah','meera@briefready.demo');appState.createText=sampleRequest;appState.analysis=null;appState.detailId=null;appState.page='create';render();resetViewportScroll();break;}
   case'choose-role':appState.selectedRole=target.dataset.role;$$('.role-option').forEach(el=>el.classList.toggle('selected',el.dataset.role===appState.selectedRole));break;
-  case'logout':{window.briefReadySetRingMode?.('landing');const hadAuth=!!appState.user?.custom;appState.user=null;appState.authMode='welcome';appState.modal=null;render();if(hadAuth)void window.briefReadyBackend?.auth.signOut();toast('You have signed out of BriefReady.');break;}
+  case'logout':{window.briefReadySetRingMode?.('landing');const hadAuth=!!appState.user?.custom;appState.user=null;appState.authMode='welcome';appState.modal=null;render();resetViewportScroll();if(hadAuth)void window.briefReadyBackend?.auth.signOut();toast('You have signed out of BriefReady.');break;}
   case'toggle-mobile-nav':appState.mobileNav=!appState.mobileNav;render();break;
   case'switch-workspace':switchWorkspace();break;
   case'navigate':navigate(target.dataset.page);break;
