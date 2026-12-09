@@ -69,6 +69,26 @@
   ];
   const SPARK_COLORS = [GOLD, CREAM, ROSE, GOLD];
 
+  // Read the active theme's ring colours from CSS tokens. The ring animation,
+  // pointer behaviour and landing/workspace positioning remain unchanged.
+  const readRgb = (token, fallback) => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    const values = raw.split(',').map(v => Number(v.trim()));
+    return values.length === 3 && values.every(Number.isFinite) ? values : fallback;
+  };
+  const syncRingPalette = () => {
+    const palette = [
+      ['--ring-rose', ROSE], ['--ring-wine', WINE], ['--ring-gold', GOLD],
+      ['--ring-cream', CREAM], ['--ring-plum', PLUM]
+    ];
+    palette.forEach(([token, target]) => {
+      const value = readRgb(token, target);
+      target.splice(0, 3, ...value);
+    });
+  };
+  syncRingPalette();
+  new MutationObserver(syncRingPalette).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   const random = (min, max) => min + Math.random() * (max - min);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const lerp = (a, b, t) => a + (b - a) * t;
