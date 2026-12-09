@@ -1083,3 +1083,20 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
 .public-links{position:relative;z-index:21}
 .public-links a{position:relative;z-index:22;display:inline-flex;align-items:center;min-height:36px;padding:4px 0;cursor:pointer;pointer-events:auto}
 #demo-manual,#how-it-works,#why-briefready,#team{scroll-margin-top:24px}
+
+/* Use native browser fragment navigation for landing-page section links.
+   This avoids custom click handlers competing with the app's router. */
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.public-shell{overflow:visible!important}
+.public-shell .public-nav{position:relative;z-index:30}
+.public-shell .public-links{position:relative;z-index:31;display:flex;align-items:center}
+.public-shell .public-links a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:40px;padding:6px 2px;position:relative;z-index:32;
+  pointer-events:auto;cursor:pointer;text-decoration:none
+}
+#demo-manual,#how-it-works,#why-briefready,#team{scroll-margin-top:18px}
+@media(max-width:860px){
+  .public-shell .public-links{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center}
+}
