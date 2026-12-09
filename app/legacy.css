@@ -1039,3 +1039,37 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
   .app-shell .quick-action::after,.app-shell .proposal-card::after,.app-shell .insight-card::after,
   .app-shell .project-card::after,.app-shell .profile-card::after{animation:none}
 }
+
+/* Recruiter Create Brief: horizontal brand masthead and full-width analysis layout */
+.create-brandbar{
+  display:flex;align-items:center;gap:22px;
+  width:100%;padding:13px 18px;margin:0 0 22px;
+  border:1px solid rgba(232,201,155,.16);
+  border-radius:16px;
+  background:linear-gradient(105deg,rgba(91,34,55,.34),rgba(42,16,29,.22));
+}
+.create-brandbar .brand{display:flex;align-items:center;gap:11px;min-width:max-content}
+.create-brand-context{display:flex;flex-direction:column;gap:3px;min-width:0}
+.create-brand-context .eyebrow{font-size:8px;letter-spacing:.16em;color:#d9b58a}
+.create-brand-context b{font:500 17px var(--serif);color:var(--ink);line-height:1.2}
+.create-brand-context>span:last-child{font-size:10px;color:var(--muted)}
+.create-brand-step{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:9px;font-weight:800;letter-spacing:.12em;color:#e6c99b;white-space:nowrap}
+.create-brand-step i{display:block;width:28px;height:1px;background:rgba(232,201,155,.35)}
+.create-layout{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px}
+.analysis-wrap{width:100%;max-width:none;margin-top:24px}
+.analysis-banner{width:100%}
+.analysis-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.editors-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.analysis-columns>.panel,.editors-grid>.panel{min-width:0}
+.original-copy,.evidence-item{overflow-wrap:anywhere}
+@media(max-width:900px){
+ .create-layout{grid-template-columns:minmax(0,1fr)}
+ .analysis-columns,.editors-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .create-brandbar{gap:12px;padding:11px 12px;flex-wrap:wrap}
+ .create-brand-context{flex:1}
+ .create-brand-context>span:last-child{font-size:9px}
+ .create-brand-step{display:none}
+ .create-brandbar .brand-name{font-size:16px}
+}
