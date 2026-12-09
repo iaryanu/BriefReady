@@ -130,9 +130,28 @@ function highlightSource(text,items){const ranges=[];for(const it of items){if(!
  ranges.sort((a,b)=>a.start-b.start);let cursor=0,out='';for(const r of ranges){if(r.start<cursor)continue;out+=esc(text.slice(cursor,r.start))+`<mark class="${r.label==='Confirmed'?'confirmed':'unclear'}">${esc(text.slice(r.start,r.end))}</mark>`;cursor=r.end;}return out+esc(text.slice(cursor));}
 function appLogo(){return `<a class="brand" href="#" data-action="go-home"><span class="brand-mark">B</span><span><span class="brand-name">BriefReady</span><small class="brand-tag">PROJECT CLARITY, BUILT IN</small></span></a>`;}
 
+
+/* Landing section navigation: do not use URL hashes because the app uses #/home
+   as its client-side route. Capture clicks and scroll to the requested section. */
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-scroll-target]');
+  if (!control || !control.closest('.public-links')) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const id = control.getAttribute('data-scroll-target');
+  const section = document.getElementById(id);
+  if (!section) {
+    console.warn('[BriefReady] Landing section not found:', id);
+    return;
+  }
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top = section.getBoundingClientRect().top + window.scrollY - 16;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+}, true);
+
 /* Public pages */
 function renderLanding(){return `<div class="public-shell">
-  <header class="public-nav">${appLogo()}<nav class="public-links"><a href="#demo-manual">Demo manual</a><a href="#how-it-works">How it works</a><a href="#why-briefready">Why BriefReady</a><a href="#team">Our team</a></nav><div class="public-nav-actions"><button class="btn btn-primary btn-sm" data-action="show-signup">Get started ${icon('arrow',14)}</button></div></header>
+  <header class="public-nav">${appLogo()}<nav class="public-links" aria-label="Landing page sections"><button type="button" data-scroll-target="demo-manual">Demo manual</button><button type="button" data-scroll-target="how-it-works">How it works</button><button type="button" data-scroll-target="why-briefready">Why BriefReady</button><button type="button" data-scroll-target="team">Our team</button></nav><div class="public-nav-actions"><button class="btn btn-primary btn-sm" data-action="show-signup">Get started ${icon('arrow',14)}</button></div></header>
     <main class="landing">
     <section class="landing-copy"><div class="landing-kicker"><span class="kicker-dot"></span> FOR FREELANCERS & SMALL TEAMS</div><h1>Good work starts<br/>with <em>clear briefs.</em></h1><p>Turn vague project requests into structured, evidence-backed briefs. Know what is confirmed, what is unclear and what still needs an answer — before anyone commits.</p><div class="landing-actions landing-role-actions">
       <button class="btn btn-primary btn-lg" data-action="demo-login" data-role="recruiter">Explore as recruiter ${icon('arrow',16)}</button>
