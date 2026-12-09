@@ -12,3 +12,13 @@ body {
   margin: 0;
   background: #1d0a12;
 }
+
+
+/* Theme selector and coordinated theme transitions. */
+.public-nav-actions{display:flex;align-items:center;gap:10px}
+.theme-picker-label{color:#cabebb;font-size:11px;font-weight:700}
+.theme-picker{min-width:150px;max-width:190px;border:1px solid rgba(205,185,181,.3);border-radius:10px;padding:9px 28px 9px 10px;background:#300f1c;color:#faf7f3;font-size:11px;font-weight:700}
+.theme-picker:focus-visible{outline:3px solid #e8c99b;outline-offset:3px}
+body.theme-transitioning *,body.theme-transitioning *::before,body.theme-transitioning *::after{transition-property:color,background-color,border-color,box-shadow,fill,stroke!important;transition-duration:2s!important;transition-timing-function:ease!important}
+@media(prefers-reduced-motion:reduce){body.theme-transitioning *,body.theme-transitioning *::before,body.theme-transitioning *::after{transition-duration:.01ms!important}}
+@media(max-width:640px){.theme-picker-label{display:none}.theme-picker{min-width:0;width:132px;max-width:132px;padding:8px 5px;font-size:9px}.public-nav-actions{gap:6px}}

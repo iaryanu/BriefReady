@@ -149,9 +149,39 @@ document.addEventListener('click', event => {
   window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
 }, true);
 
+/* Theme files are independent stylesheets. Burgundy remains the untouched default. */
+(() => {
+  const themeFiles = {
+    'sky-blue': '/themes/sky-blue.css',
+    'baby-pink': '/themes/baby-pink.css',
+    'teal-sage': '/themes/teal-sage.css'
+  };
+  let activeThemeLink = null;
+  let transitionTimer = 0;
+  document.addEventListener('change', (event) => {
+    const picker = event.target.closest('[data-theme-select]');
+    if (!picker) return;
+    const theme = picker.value;
+    document.body.dataset.theme = theme;
+    document.body.classList.add('theme-transitioning');
+    window.dispatchEvent(new CustomEvent('briefready:theme-change', { detail: { theme } }));
+    if (activeThemeLink) { activeThemeLink.remove(); activeThemeLink = null; }
+    if (themeFiles[theme]) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = themeFiles[theme];
+      link.dataset.briefreadyTheme = theme;
+      document.head.appendChild(link);
+      activeThemeLink = link;
+    }
+    window.clearTimeout(transitionTimer);
+    transitionTimer = window.setTimeout(() => document.body.classList.remove('theme-transitioning'), 2000);
+  });
+})();
+
 /* Public pages */
 function renderLanding(){return `<div class="public-shell">
-  <header class="public-nav">${appLogo()}<nav class="public-links" aria-label="Landing page sections"><button type="button" data-scroll-target="demo-manual">Demo manual</button><button type="button" data-scroll-target="how-it-works">How it works</button><button type="button" data-scroll-target="why-briefready">Why BriefReady</button><button type="button" data-scroll-target="team">Our team</button></nav><div class="public-nav-actions"><button class="btn btn-primary btn-sm" data-action="show-signup">Get started ${icon('arrow',14)}</button></div></header>
+  <header class="public-nav">${appLogo()}<nav class="public-links" aria-label="Landing page sections"><button type="button" data-scroll-target="demo-manual">Demo manual</button><button type="button" data-scroll-target="how-it-works">How it works</button><button type="button" data-scroll-target="why-briefready">Why BriefReady</button><button type="button" data-scroll-target="team">Our team</button></nav><div class="public-nav-actions"><label class="theme-picker-label" for="briefready-theme">Theme</label><select id="briefready-theme" class="theme-picker" aria-label="Choose website theme" data-theme-select><option value="burgundy">Burgundy &amp; Buttercream</option><option value="sky-blue">Sky Blue &amp; White</option><option value="baby-pink">Baby Pink &amp; Soft Rose</option><option value="teal-sage">Teal &amp; Sage</option></select><button class="btn btn-primary btn-sm" data-action="show-signup">Get started ${icon('arrow',14)}</button></div></header>
     <main class="landing">
     <section class="landing-copy"><div class="landing-kicker"><span class="kicker-dot"></span> FOR FREELANCERS & SMALL TEAMS</div><h1>Good work starts<br/>with <em>clear briefs.</em></h1><p>Turn vague project requests into structured, evidence-backed briefs. Know what is confirmed, what is unclear and what still needs an answer — before anyone commits.</p><div class="landing-actions landing-role-actions">
       <button class="btn btn-primary btn-lg" data-action="demo-login" data-role="recruiter">Explore as recruiter ${icon('arrow',16)}</button>
@@ -324,7 +354,7 @@ window.addEventListener('scroll', () => {
   history.replaceState({...history.state, briefReadyRoute: route}, '', location.href);
 }, {passive:true});
 
-function render(){briefReadySyncHistory();const root=$('#app');if(!appState.user){window.briefReadySetRingMode?.('landing');root.innerHTML=appState.authMode==='welcome'?renderLanding():renderAuth();}else{window.briefReadySetRingMode?.('workspace');root.innerHTML=renderApp();}if(appState.modal){const m=appState.modal;root.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" data-action="dismiss-modal"><section class="modal" role="dialog" aria-modal="true"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><div class="modal-actions"><button class="btn btn-secondary btn-sm" data-action="dismiss-modal">Cancel</button><button class="btn btn-primary btn-sm" data-action="confirm-modal">${esc(m.actionLabel||'Continue')}</button></div></section></div>`);}}
+function render(){briefReadySyncHistory();const root=$('#app');if(!appState.user){window.briefReadySetRingMode?.('landing');root.innerHTML=appState.authMode==='welcome'?renderLanding():renderAuth();}else{window.briefReadySetRingMode?.('workspace');root.innerHTML=renderApp();}const themePicker=root.querySelector('[data-theme-select]');if(themePicker)themePicker.value=document.body.dataset.theme||'burgundy';if(appState.modal){const m=appState.modal;root.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" data-action="dismiss-modal"><section class="modal" role="dialog" aria-modal="true"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><div class="modal-actions"><button class="btn btn-secondary btn-sm" data-action="dismiss-modal">Cancel</button><button class="btn btn-primary btn-sm" data-action="confirm-modal">${esc(m.actionLabel||'Continue')}</button></div></section></div>`);}}
 
 /* Event delegation — no inline handlers and no external integrations. */
 document.addEventListener('click',event=>{
