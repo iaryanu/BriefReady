@@ -109,7 +109,3 @@ public/legacy/
 - This build does not provide server-side user authentication, shared persistence, or multi-device project sync.
 - The AI routes are public endpoints in this database-free prototype. Add suitable rate limiting/abuse protection before exposing the API to significant public traffic.
 - Project completeness is recalculated server-side; the 75% rule cannot be bypassed by editing the browser UI.
-
-
-## Appearance themes
-The landing page includes a session-only theme selector: Burgundy & Buttercream (default), Sky Blue & White, Baby Pink & Soft Rose, and Teal & Sage. Theme choice applies across the landing page and recruiter/freelancer workspaces, remains active during in-app navigation, and resets to Burgundy after a full browser refresh.
