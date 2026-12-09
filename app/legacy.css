@@ -1116,3 +1116,98 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
  .public-shell .public-links{flex-wrap:wrap;justify-content:center;gap:6px 14px}
  .public-shell .public-links button{font-size:11px}
 }
+
+/* Calm visual polish: preserve the original Burgundy & Buttercream identity */
+:root{
+  --radius:20px;
+  --radius-sm:12px;
+  --shadow:0 16px 42px rgba(12,5,9,.16);
+  --shadow-sm:0 6px 20px rgba(12,5,9,.10);
+}
+
+/* Landing page: cleaner alignment and a quieter preview card */
+.public-nav{max-width:1280px;padding-left:clamp(20px,3.2vw,42px);padding-right:clamp(20px,3.2vw,42px)}
+.public-nav-actions .btn{min-height:42px;padding-left:18px;padding-right:18px}
+.public-links{gap:clamp(16px,2.4vw,32px)}
+.public-links button{transition:color .18s ease,opacity .18s ease}
+.public-links button:hover{opacity:.82}
+.public-shell>.landing{max-width:1280px;padding-left:clamp(20px,3.2vw,42px);padding-right:clamp(20px,3.2vw,42px)}
+.landing-copy>p{max-width:535px}
+.landing-role-actions{gap:10px}
+.landing-role-actions .btn{border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,.10)}
+.demo-window{transform:none;border-radius:20px;box-shadow:0 24px 65px rgba(0,0,0,.20)}
+.demo-window-top{height:44px}
+.demo-window-body{padding:clamp(18px,2.2vw,26px)}
+.demo-request{border-radius:11px}
+.art-orbit{opacity:.62}
+.landing-foot{max-width:1280px}
+.public-sections,.public-benefits,.team-section{max-width:1200px}
+
+/* Workspace shell: stronger rhythm without changing its structure */
+.app-shell{grid-template-columns:248px minmax(0,1fr)}
+.sidebar{padding:24px 16px 17px}
+.sidebar-brand{padding-bottom:21px}
+.profile-switch{margin:13px 0 22px;padding:12px 10px}
+.nav-list{gap:5px}
+.nav-item{min-height:42px;padding:10px 12px;border-radius:10px}
+.nav-item.active{box-shadow:inset 3px 0 0 #d6c0b9}
+.sidebar-tip{border-radius:13px;padding:13px;margin-top:18px}
+.topbar{height:70px;padding-left:clamp(20px,3vw,40px);padding-right:clamp(20px,3vw,40px)}
+.content{max-width:1440px;padding-top:32px;padding-bottom:48px}
+.page-heading{margin-bottom:23px;align-items:center}
+.page-heading h1{letter-spacing:-.04em}
+.page-heading p{line-height:1.65}
+.page-actions{gap:8px}
+
+/* Consistent surfaces and card hierarchy */
+.panel,.metric-card,.request-card,.quick-action,.compose-panel,.workflow-card,
+.editor-panel,.detail-hero,.detail-doc,.apply-panel,.comment-panel,.profile-side,
+.publish-row,.empty-state{border-radius:16px}
+.panel-pad{padding:22px}
+.panel-head{margin-bottom:16px}
+.metric-grid{gap:13px;margin-bottom:21px}
+.metric-card{padding:18px 19px;box-shadow:0 5px 16px rgba(0,0,0,.07)}
+.metric-value{font-size:34px;margin:16px 0 6px}
+.overview-grid{gap:16px}
+.request-grid{gap:13px}
+.request-card{padding:19px;box-shadow:0 5px 16px rgba(0,0,0,.06)}
+.request-card h3{font-size:21px;line-height:1.2}
+.quick-action{padding:13px 14px}
+.btn{border-radius:11px;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease}
+.btn:active{transform:translateY(0)}
+.icon-btn{border-radius:11px}
+.field input,.field textarea,.field select,.input,.searchbar,.filter-select{border-radius:11px}
+.tabs{padding:4px;border-radius:12px}
+.tab{padding:9px 13px}
+.table-wrap{border-radius:13px}
+.data-table th{letter-spacing:.09em}
+.data-table td,.data-table th{padding-top:13px;padding-bottom:13px}
+.modal{border-radius:18px}
+.dropdown-menu{border-radius:12px}
+.app-footer{padding-top:17px;padding-bottom:17px}
+
+/* Better small-screen breathing room */
+@media(max-width:1100px){
+  .app-shell{grid-template-columns:230px minmax(0,1fr)}
+  .content{padding-top:28px}
+}
+@media(max-width:860px){
+  .app-shell{grid-template-columns:1fr}
+  .content{padding-top:25px}
+  .topbar{height:68px}
+}
+@media(max-width:640px){
+  .public-nav{padding-left:18px;padding-right:18px}
+  .public-shell>.landing{padding-left:19px;padding-right:19px}
+  .demo-window{transform:none}
+  .content{padding:22px 15px 36px}
+  .page-heading{gap:12px;margin-bottom:19px}
+  .metric-card{padding:14px}
+  .metric-value{font-size:29px}
+  .request-card{padding:16px}
+  .panel-pad{padding:16px}
+  .topbar{padding-left:14px;padding-right:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.nav-item,.request-card,.quick-action,.public-links button{transition:none!important}
+}
