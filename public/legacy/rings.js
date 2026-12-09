@@ -792,35 +792,51 @@
       drawGroups(clock); drawRipples(dt); drawComets(dt);
       drawCursorLayer(dt, clock, now);
     } else {
-      // Demo-only ambient ornaments: small elliptical loop marks, fixed to the viewport.
-      // They rotate slowly in place; no cursor tracking, ripples, stars or large central rings.
-      const loops = [
-        [0.22, 0.22, 24, 11, 0.16],
-        [0.73, 0.18, 34, 13, -0.12],
-        [0.91, 0.43, 25, 10, 0.18],
-        [0.17, 0.68, 31, 12, -0.15],
-        [0.57, 0.83, 23, 9, 0.14],
-        [0.84, 0.79, 36, 14, -0.11]
+      // Demo-only cursor motif: fixed at the exact centre of the viewport.
+      // The cursor-following animation is completely disabled outside the landing page.
+      // Concentric rings and short orbital arcs rotate slowly in place.
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const scale = Math.min(1, Math.max(0.72, Math.min(width, height) / 760));
+      const rings = [
+        { r: 30, color: 'rgba(204,124,128,0.24)', width: 1.1 },
+        { r: 48, color: 'rgba(232,201,155,0.19)', width: 1 },
+        { r: 68, color: 'rgba(204,124,128,0.15)', width: 0.9 },
+        { r: 91, color: 'rgba(232,201,155,0.11)', width: 0.8 }
       ];
-      loops.forEach(([px, py, rx, ry, speed], i) => {
-        const x = width * px;
-        const y = height * py;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      rings.forEach((ring, i) => {
         ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(clock * speed + i * 0.62);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = i % 2
-          ? 'rgba(232,201,155,0.20)'
-          : 'rgba(204,124,128,0.19)';
-        // Two offset elliptical arcs create an open, linked-loop motif rather than circles.
+        ctx.rotate(clock * (i % 2 ? -0.075 : 0.055) + i * 0.4);
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = ring.width;
         ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, -0.18, Math.PI * 1.52);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(5, -2, rx * 0.72, ry * 0.72, 0, Math.PI * 0.82, Math.PI * 2.18);
+        ctx.arc(0, 0, ring.r, i * 0.48, i * 0.48 + Math.PI * (1.62 + i * 0.08));
         ctx.stroke();
         ctx.restore();
       });
+      // Fine orbital ticks on the outer ring add detail without distracting from content.
+      ctx.save();
+      ctx.rotate(clock * 0.035);
+      ctx.strokeStyle = 'rgba(232,201,155,0.14)';
+      ctx.lineWidth = 0.8;
+      for (let n = 0; n < 36; n++) {
+        const a = (Math.PI * 2 * n) / 36;
+        const inner = n % 3 === 0 ? 101 : 105;
+        const outer = 109;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+        ctx.lineTo(Math.cos(a) * outer, Math.sin(a) * outer);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = 'rgba(251,240,222,0.55)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.1, 0, TAU);
+      ctx.fill();
+      ctx.restore();
       topCtx.clearRect(0, 0, width, height);
     }
     ctx.globalCompositeOperation = 'source-over';

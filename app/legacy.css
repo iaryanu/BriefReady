@@ -1073,3 +1073,6 @@ input[type="checkbox"],input[type="radio"],input[type="range"],progress,.check-r
  .create-brand-step{display:none}
  .create-brandbar .brand-name{font-size:16px}
 }
+
+/* Demo pages: centred, fixed ambient ring dial; homepage keeps its own animation */
+.ambient-sky.is-workspace #ambient-rings-canvas{opacity:.72}
