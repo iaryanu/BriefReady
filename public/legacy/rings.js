@@ -772,24 +772,7 @@
 
   /* ---------- main loop ---------- */
 
-  let lastRingTheme = '';
-  function syncRingTheme() {
-    const theme = document.documentElement.dataset.theme || 'burgundy';
-    if (theme === lastRingTheme) return;
-    lastRingTheme = theme;
-    const palettes = {
-      burgundy: { rose:[204,124,128], wine:[146,54,82], gold:[232,201,155], cream:[251,240,222], plum:[112,38,66] },
-      sky: { rose:[120,185,221], wine:[57,141,189], gold:[22,52,75], cream:[234,245,252], plum:[199,229,245] },
-      pink: { rose:[230,169,192], wine:[198,109,145], gold:[75,38,56], cream:[255,240,244], plum:[166,111,145] },
-      crimson: { rose:[224,90,99], wine:[181,47,67], gold:[224,161,106], cream:[255,241,240], plum:[104,30,43] }
-    };
-    const p = palettes[theme] || palettes.burgundy;
-    ROSE.splice(0,3,...p.rose); WINE.splice(0,3,...p.wine); GOLD.splice(0,3,...p.gold);
-    CREAM.splice(0,3,...p.cream); PLUM.splice(0,3,...p.plum);
-  }
-
   function animate(timestamp) {
-    syncRingTheme();
     if (!isRunning) return;
     const now = Number.isFinite(timestamp) ? timestamp : performance.now();
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 1 / 60;
@@ -816,10 +799,10 @@
       const cy = height * 0.5;
       const scale = Math.min(1, Math.max(0.72, Math.min(width, height) / 760));
       const rings = [
-        { r: 30, color: rgba(ROSE,0.24), width: 1.1 },
-        { r: 48, color: rgba(GOLD,0.19), width: 1 },
-        { r: 68, color: rgba(ROSE,0.15), width: 0.9 },
-        { r: 91, color: rgba(GOLD,0.11), width: 0.8 }
+        { r: 30, color: 'rgba(204,124,128,0.24)', width: 1.1 },
+        { r: 48, color: 'rgba(232,201,155,0.19)', width: 1 },
+        { r: 68, color: 'rgba(204,124,128,0.15)', width: 0.9 },
+        { r: 91, color: 'rgba(232,201,155,0.11)', width: 0.8 }
       ];
       ctx.save();
       ctx.translate(cx, cy);
@@ -837,7 +820,7 @@
       // Fine orbital ticks on the outer ring add detail without distracting from content.
       ctx.save();
       ctx.rotate(clock * 0.035);
-      ctx.strokeStyle = rgba(GOLD,0.14);
+      ctx.strokeStyle = 'rgba(232,201,155,0.14)';
       ctx.lineWidth = 0.8;
       for (let n = 0; n < 36; n++) {
         const a = (Math.PI * 2 * n) / 36;
@@ -849,7 +832,7 @@
         ctx.stroke();
       }
       ctx.restore();
-      ctx.fillStyle = rgba(CREAM,0.55);
+      ctx.fillStyle = 'rgba(251,240,222,0.55)';
       ctx.beginPath();
       ctx.arc(0, 0, 2.1, 0, TAU);
       ctx.fill();
