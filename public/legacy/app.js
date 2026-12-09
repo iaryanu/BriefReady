@@ -130,6 +130,19 @@ function highlightSource(text,items){const ranges=[];for(const it of items){if(!
  ranges.sort((a,b)=>a.start-b.start);let cursor=0,out='';for(const r of ranges){if(r.start<cursor)continue;out+=esc(text.slice(cursor,r.start))+`<mark class="${r.label==='Confirmed'?'confirmed':'unclear'}">${esc(text.slice(r.start,r.end))}</mark>`;cursor=r.end;}return out+esc(text.slice(cursor));}
 function appLogo(){return `<a class="brand" href="#" data-action="go-home"><span class="brand-mark">B</span><span><span class="brand-name">BriefReady</span><small class="brand-tag">PROJECT CLARITY, BUILT IN</small></span></a>`;}
 
+/* Reliable landing-page section navigation. Keep these as real hash destinations
+   while explicitly scrolling to the matching section across browsers. */
+document.addEventListener('click',event=>{
+  const link=event.target.closest('.public-links a[href^="#"]');
+  if(!link)return;
+  const id=decodeURIComponent(link.getAttribute('href').slice(1));
+  const section=document.getElementById(id);
+  if(!section)return;
+  event.preventDefault();
+  if(location.hash!==`#${id}`)history.pushState({...(history.state||{}),landingSection:id},'',`#${id}`);
+  section.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+});
+
 /* Public pages */
 function renderLanding(){return `<div class="public-shell">
   <header class="public-nav">${appLogo()}<nav class="public-links"><a href="#demo-manual">Demo manual</a><a href="#how-it-works">How it works</a><a href="#why-briefready">Why BriefReady</a><a href="#team">Our team</a></nav><div class="public-nav-actions"><button class="btn btn-primary btn-sm" data-action="show-signup">Get started ${icon('arrow',14)}</button></div></header>
