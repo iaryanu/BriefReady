@@ -69,19 +69,6 @@
   ];
   const SPARK_COLORS = [GOLD, CREAM, ROSE, GOLD];
 
-  // Preserve the original ring motion while recolouring its existing palette per theme.
-  const ringPalettes = {
-    burgundy: [[204,124,128],[146,54,82],[232,201,155],[251,240,222],[112,38,66]],
-    'sky-blue': [[103,177,218],[39,107,154],[196,226,244],[239,247,252],[35,77,112]],
-    'baby-pink': [[226,151,171],[182,95,121],[247,211,222],[255,241,245],[128,57,82]],
-    'teal-sage': [[139,174,155],[40,107,93],[205,225,211],[239,245,240],[29,81,72]]
-  };
-  function applyRingPalette(theme) {
-    const palette = ringPalettes[theme] || ringPalettes.burgundy;
-    [ROSE, WINE, GOLD, CREAM, PLUM].forEach((target, index) => target.splice(0, target.length, ...palette[index]));
-  }
-  window.addEventListener('briefready:theme-change', (event) => applyRingPalette(event.detail?.theme));
-
   const random = (min, max) => min + Math.random() * (max - min);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const lerp = (a, b, t) => a + (b - a) * t;
