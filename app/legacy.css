@@ -1211,3 +1211,130 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(prefers-reduced-motion:reduce){
   .btn,.nav-item,.request-card,.quick-action,.public-links button{transition:none!important}
 }
+
+/* Freelancer workspace overview: matched to the recruiter dashboard system. */
+.freelancer-welcome{margin-bottom:22px}
+.freelancer-metrics .metric-card{min-height:132px}
+.freelancer-overview-grid{grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);margin-bottom:18px}
+.freelancer-recommendations{display:grid;gap:0}
+.freelancer-recommendation{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 0;border-top:1px solid rgba(205,185,181,.16)}
+.freelancer-recommendation:first-child{border-top:0;padding-top:2px}
+.freelancer-rec-main{min-width:0;flex:1}
+.freelancer-rec-owner{display:flex;align-items:center;gap:9px}
+.freelancer-rec-owner>span:last-child{display:grid;gap:2px}
+.freelancer-rec-owner b{font-size:12px;color:#faf7f3}
+.freelancer-rec-owner small{font-size:11px;color:#b7a8aa}
+.freelancer-recommendation h3{font:500 22px/1.2 var(--serif);letter-spacing:-.025em;color:#faf7f3;margin:11px 0 5px}
+.freelancer-recommendation p{font-size:12px;line-height:1.6;color:#c7b9b9;margin:0 0 9px;max-width:620px}
+.freelancer-rec-side{display:grid;justify-items:center;gap:10px;flex:none}
+.freelancer-clarity{display:grid;justify-items:center;gap:3px}
+.freelancer-clarity small{font-size:10px;color:#bbaeb0}
+.freelancer-profile-mini{padding-top:2px}
+.freelancer-profile-mini-head{display:flex;align-items:center;gap:10px}
+.freelancer-profile-mini-head>div{display:grid;gap:2px;min-width:0;flex:1}
+.freelancer-profile-mini-head b{font-size:13px;color:#faf7f3}
+.freelancer-profile-mini-head span{font-size:11px;color:#bbaeb0}
+.freelancer-profile-mini-head .text-button{color:#e2c9b7}
+.freelancer-activity-panel{margin-top:18px}
+.freelancer-proposal-status{margin-left:auto}
+.freelancer-empty{background:transparent!important;border:0!important;padding:28px 12px}
+/* Avatar initials must sit geometrically centred in every circular avatar size. */
+.app-shell .avatar{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1!important;letter-spacing:-.035em;padding:0!important;aspect-ratio:1/1;box-sizing:border-box;vertical-align:middle;overflow:hidden;white-space:nowrap;flex:0 0 auto;position:relative;}
+.app-shell .avatar-sm{width:32px;height:32px;min-width:32px;font-size:12px}
+.app-shell .avatar-md{width:40px;height:40px;min-width:40px;font-size:14px}
+.app-shell .avatar-lg{width:62px;height:62px;min-width:62px;font-size:20px}
+@media(max-width:1100px){.freelancer-overview-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.freelancer-recommendation{align-items:flex-start;gap:10px}.freelancer-rec-side{padding-top:20px}.freelancer-recommendation h3{font-size:19px}.freelancer-rec-side .btn{font-size:11px;padding:7px 8px}.freelancer-metrics .metric-card{min-height:120px}}
+
+
+/* Mobile refinement pass — isolated to small screens; desktop layout is unchanged. */
+@media (max-width: 640px) {
+  html, body { max-width:100%; overflow-x:hidden; }
+  #app, .app-shell, .main-area, .content { min-width:0; width:100%; max-width:100%; }
+  .app-shell { grid-template-columns:minmax(0,1fr); }
+  .sidebar { width:min(286px,86vw); max-width:86vw; padding:20px 14px 16px; overflow-y:auto; overscroll-behavior:contain; }
+  .sidebar.open { box-shadow:18px 0 42px rgba(0,0,0,.38); }
+  .sidebar-brand { padding:0 8px 17px; }
+  .profile-switch { margin:12px 0 17px; }
+  .nav-item { min-height:46px; }
+  .topbar { height:auto; min-height:62px; padding:9px 11px; gap:7px; }
+  .topbar-left { gap:8px; flex:1 1 auto; min-width:0; }
+  .mobile-menu { width:38px; height:38px; flex:0 0 38px; }
+  .breadcrumb { min-width:0; overflow:hidden; gap:5px; font-size:11px; }
+  .breadcrumb span { flex:0 0 auto; }
+  .breadcrumb .icon { flex:0 0 auto; }
+  .breadcrumb b { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .topbar-right { flex:0 1 auto; min-width:0; gap:6px; }
+  .workspace-switch { min-height:38px; max-width:142px; padding:7px 8px; gap:5px; font-size:10px; white-space:nowrap; }
+  .workspace-switch .icon { width:12px; height:12px; flex:0 0 auto; }
+  .notification { width:36px; height:36px; flex:0 0 36px; }
+  .topbar-person { flex:0 0 auto; padding:0; }
+  .content { padding:19px 13px 32px; }
+  .page-heading { min-width:0; }
+  .page-heading h1 { font-size:clamp(28px,8vw,33px); overflow-wrap:anywhere; }
+  .page-heading p { font-size:13px; line-height:1.55; }
+  .page-actions { gap:7px; }
+  .page-actions .btn { min-width:0; white-space:normal; }
+  .welcome-strip { width:100%; min-width:0; gap:15px; padding:19px 17px; margin-bottom:16px; }
+  .welcome-strip-copy { min-width:0; }
+  .welcome-strip h2 { font-size:25px; line-height:1.15; overflow-wrap:anywhere; }
+  .welcome-strip p { font-size:13px; line-height:1.55; }
+  .welcome-strip>.btn { width:100%; justify-content:center; min-height:44px; }
+  .freelancer-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .freelancer-metrics .metric-card { min-width:0; min-height:112px; padding:12px 11px; }
+  .freelancer-metrics .metric-top { gap:6px; align-items:flex-start; font-size:11px; line-height:1.35; }
+  .freelancer-metrics .metric-icon { flex:0 0 auto; }
+  .freelancer-metrics .metric-value { font-size:29px; line-height:1; margin:12px 0 5px; }
+  .freelancer-metrics .metric-foot { font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+  .freelancer-overview-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+  .freelancer-overview-grid>.panel { min-width:0; padding:15px 13px; }
+  .freelancer-overview-grid .panel-head { align-items:flex-start; gap:9px; }
+  .freelancer-overview-grid .panel-head>div { min-width:0; }
+  .freelancer-overview-grid .panel-head h2 { font-size:21px; line-height:1.2; }
+  .freelancer-overview-grid .panel-head p { font-size:11px; line-height:1.5; }
+  .freelancer-recommendation { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:12px; padding:15px 0; }
+  .freelancer-rec-main { width:100%; min-width:0; }
+  .freelancer-rec-owner { min-width:0; }
+  .freelancer-rec-owner>span:last-child { min-width:0; }
+  .freelancer-rec-owner b, .freelancer-rec-owner small { overflow-wrap:anywhere; }
+  .freelancer-recommendation h3 { font-size:20px; line-height:1.2; overflow-wrap:anywhere; }
+  .freelancer-recommendation p { font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+  .freelancer-recommendation .request-tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .freelancer-rec-side { display:flex; align-items:center; justify-content:space-between; width:100%; padding:0; gap:10px; }
+  .freelancer-clarity { display:flex; align-items:center; gap:7px; }
+  .freelancer-rec-side .btn { min-height:40px; font-size:12px; padding:9px 11px; white-space:normal; }
+  .freelancer-profile-mini-head { flex-wrap:wrap; }
+  .freelancer-profile-mini-head>div { min-width:0; }
+  .freelancer-profile-mini-head b { overflow-wrap:anywhere; }
+  .freelancer-profile-mini-head .text-button { flex:0 0 auto; }
+  .freelancer-activity-panel { margin-top:12px; }
+  .quick-actions { gap:8px; }
+  .quick-action { min-width:0; padding:12px 10px; gap:9px; }
+  .quick-action>span:nth-child(2) { min-width:0; }
+  .quick-action b, .quick-action small { overflow-wrap:anywhere; }
+  .panel-head .text-button { flex:0 0 auto; font-size:11px; }
+  .modal-backdrop { padding:12px; align-items:end; }
+  .modal { width:100%; max-height:88dvh; overflow-y:auto; padding:19px; }
+  .modal-actions { flex-wrap:wrap; }
+  .modal-actions .btn { flex:1 1 110px; min-height:42px; }
+  .toast-root { left:12px; right:12px; bottom:12px; }
+  .toast { width:100%; }
+}
+
+@media (max-width: 380px) {
+  .topbar { padding-left:8px; padding-right:8px; }
+  .topbar-left { gap:5px; }
+  .mobile-menu { width:34px; height:34px; flex-basis:34px; }
+  .breadcrumb { font-size:10px; }
+  .workspace-switch { max-width:118px; font-size:9px; padding:6px; }
+  .topbar-right { gap:4px; }
+  .notification { width:32px; height:32px; flex-basis:32px; }
+  .content { padding-left:10px; padding-right:10px; }
+  .freelancer-metrics { gap:7px; }
+  .freelancer-metrics .metric-card { padding:10px 9px; }
+  .freelancer-metrics .metric-top { font-size:10px; }
+  .freelancer-metrics .metric-value { font-size:26px; }
+  .freelancer-overview-grid>.panel { padding:13px 11px; }
+  .freelancer-rec-side { align-items:flex-start; flex-direction:column; }
+  .freelancer-rec-side .btn { width:100%; justify-content:center; }
+}
