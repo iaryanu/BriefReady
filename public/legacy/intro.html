@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#260b18">
+<title>BriefReady — Opening</title>
+<style>
+:root{
+  --bg:#260b18;--bg2:#351020;--cream:#f7eee4;--muted:#cfbdba;
+  --rose:#d99aa2;--rose2:#a95470;--gold:#d8bd91;--line:rgba(242,220,208,.18);
+  --mint:#abd7c8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--cream)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 44%,rgba(112,37,65,.35),transparent 43%),linear-gradient(120deg,#210814 0%,#351020 52%,#240a17 100%)}
+button{font:inherit}
+.screen{height:100svh;min-height:620px;width:100%;position:relative;overflow:hidden;isolation:isolate;padding:27px clamp(22px,5.2vw,78px) 24px}
+.screen:before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none;opacity:.17;
+ background-image:linear-gradient(rgba(255,238,228,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,238,228,.04) 1px,transparent 1px);
+ background-size:84px 84px;mask-image:radial-gradient(ellipse at center,#000,transparent 78%)}
+.screen:after{content:"";position:absolute;inset:0;z-index:10;pointer-events:none;opacity:.085;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+.top{position:absolute;left:clamp(22px,5.2vw,78px);right:clamp(22px,5.2vw,78px);top:25px;z-index:8;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:var(--cream)}
+.brand-mark{height:29px;width:29px;border:1px solid rgba(216,189,145,.68);border-radius:50%;display:grid;place-items:center;color:var(--gold);font:17px Georgia,serif;box-shadow:0 0 20px rgba(217,154,162,.12),inset 0 0 9px rgba(216,189,145,.1)}
+.brand-name{font:19px Georgia,serif;letter-spacing:-.04em}
+.top-right{display:flex;align-items:center;gap:24px}
+.chapter-indicator{color:rgba(247,238,228,.42);font-size:8px;letter-spacing:.22em;text-transform:uppercase}
+.skip{color:rgba(247,238,228,.74);border:0;background:none;text-transform:uppercase;letter-spacing:.16em;font-size:9px;cursor:pointer;padding:9px 0;transition:color .2s}
+.skip:hover{color:var(--gold)}
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:88px 24px 115px}
+.flow-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.flow-art .stream{fill:none;stroke-linecap:round;stroke-width:1.2;opacity:.33;stroke-dasharray:7 14;stroke-dashoffset:440;animation:drawIn 2.7s cubic-bezier(.2,.65,.2,1) .15s forwards,flow 24s 2.85s linear infinite}
+.flow-art .stream.s2{stroke-width:2;opacity:.14;stroke-dasharray:2 9;stroke-dashoffset:440;animation:drawIn 3.1s cubic-bezier(.2,.65,.2,1) .35s forwards,flow 31s 3.5s linear infinite reverse}
+.flow-art .stream.s3{stroke-width:.8;opacity:.24;stroke-dasharray:1 7;stroke-dashoffset:440;animation:drawIn 3.4s cubic-bezier(.2,.65,.2,1) .5s forwards,flow 37s 3.9s linear infinite}
+.flow-art .glow{fill:none;stroke:var(--rose);stroke-width:13;opacity:.045;filter:blur(13px)}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+@keyframes flow{to{stroke-dashoffset:-440}}
+.light{position:absolute;width:7px;height:7px;border-radius:50%;background:#f0c8c1;box-shadow:0 0 9px 3px rgba(217,154,162,.35),0 0 30px 8px rgba(217,154,162,.13);z-index:1}
+.light.l1{top:27%;left:22%;animation:drift1 9s ease-in-out infinite}
+.light.l2{top:67%;right:19%;width:5px;height:5px;background:var(--gold);animation:drift2 11s ease-in-out infinite}
+.light.l3{bottom:24%;left:32%;width:4px;height:4px;animation:drift3 8s ease-in-out infinite}
+@keyframes drift1{50%{transform:translate(100px,44px);opacity:.4}}
+@keyframes drift2{50%{transform:translate(-80px,-60px);opacity:1}}
+@keyframes drift3{50%{transform:translate(55px,-55px);opacity:.45}}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,rgba(14,2,8,.28) 100%);z-index:1}
+.main-copy{position:relative;z-index:3;text-align:center;width:min(900px,92vw);margin-top:-3vh}
+.overline{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.27em;text-transform:uppercase;opacity:0;animation:fadeUp .8s .35s forwards}
+.overline:before,.overline:after{content:"";height:1px;width:35px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.58}
+.overline:after{transform:scaleX(-1)}
+.headline{font:clamp(54px,7.5vw,105px)/.95 Georgia,"Times New Roman",serif;letter-spacing:-.068em;font-weight:400;margin:28px 0 0;color:#fff7ef}
+.headline .line{display:block;overflow:hidden;padding:0 .08em .08em}
+.headline .line span{display:inline-block;transform:translateY(115%);animation:lineRise 1.05s cubic-bezier(.18,.72,.19,1) 1.05s forwards}
+.headline .line:nth-child(2) span{animation-delay:1.55s}
+.headline em{font-weight:400;color:var(--rose);font-style:italic}
+@keyframes lineRise{to{transform:translateY(0)}}
+.subline{font-size:clamp(12px,1.2vw,15px);line-height:1.8;color:rgba(247,238,228,.67);max-width:530px;margin:24px auto 0;opacity:0;transform:translateY(9px);animation:fadeUp .8s 2.75s forwards}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+.progression{display:flex;align-items:center;justify-content:center;gap:12px;margin:25px auto 0;opacity:0;animation:fadeUp .7s 3.55s forwards}
+.progression .word{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,238,228,.5);white-space:nowrap}
+.progression .word b{font-weight:700;color:var(--gold);margin-right:5px}
+.progression .dash{height:1px;width:clamp(18px,3vw,36px);background:linear-gradient(90deg,rgba(217,154,162,.12),rgba(217,154,162,.7),rgba(217,154,162,.12));transform:scaleX(0);transform-origin:left;animation:dashGrow .5s 3.85s forwards}
+.progression .dash:nth-of-type(2){animation-delay:4.2s}
+@keyframes dashGrow{to{transform:scaleX(1)}}
+.signal-row{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:clamp(13px,2.6vw,38px);margin:clamp(29px,4.8vh,54px) auto 0;width:min(970px,95vw)}
+.signal{position:relative;min-width:0;opacity:0;transform:translateY(13px);animation:signalIn .75s cubic-bezier(.2,.75,.2,1) forwards;text-align:left}
+.signal:nth-child(1){animation-delay:4.75s}.signal:nth-child(3){animation-delay:5.35s}.signal:nth-child(5){animation-delay:5.95s}.signal:nth-child(7){animation-delay:6.55s}
+@keyframes signalIn{to{opacity:1;transform:translateY(0)}}
+.signal .num{display:block;color:var(--gold);font-size:8px;letter-spacing:.22em;margin-bottom:8px}
+.signal strong{display:block;color:var(--cream);font:clamp(15px,1.45vw,19px) Georgia,serif;font-weight:400;white-space:nowrap}
+.signal small{display:block;color:rgba(247,238,228,.47);font-size:8px;margin-top:5px;letter-spacing:.04em;white-space:nowrap}
+.connector{width:clamp(20px,4vw,55px);height:1px;flex:none;position:relative;background:linear-gradient(90deg,rgba(217,154,162,.1),rgba(217,154,162,.55),rgba(217,154,162,.1));opacity:0;animation:connectorIn .5s ease forwards}
+.connector:nth-child(2){animation-delay:5.05s}.connector:nth-child(4){animation-delay:5.65s}.connector:nth-child(6){animation-delay:6.25s}
+.connector:after{content:"";position:absolute;right:0;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--rose);box-shadow:0 0 8px rgba(217,154,162,.8)}
+@keyframes connectorIn{to{opacity:.75}}
+.entry{position:absolute;z-index:5;left:50%;bottom:clamp(47px,7vh,74px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:max-content}
+.start{border:1px solid rgba(240,213,181,.74);border-radius:999px;padding:13px 27px;background:linear-gradient(110deg,#f1d6bd 0%,#d5a4a0 48%,#bd7888 100%);color:#321020;font-size:9px;font-weight:850;letter-spacing:.19em;text-transform:uppercase;cursor:pointer;
+ box-shadow:0 5px 22px rgba(12,2,8,.27),0 0 0 5px rgba(217,154,162,.045),0 0 28px rgba(217,154,162,.15);
+ opacity:0;visibility:hidden;transform:translateY(9px) scale(.97);transition:box-shadow .25s,filter .25s}
+.start.ready{visibility:visible;animation:startIn .7s cubic-bezier(.2,.8,.2,1) forwards,startGlow 3.2s 1s ease-in-out infinite}
+.start:hover{filter:brightness(1.08);box-shadow:0 7px 27px rgba(12,2,8,.32),0 0 35px rgba(217,154,162,.28)}
+@keyframes startIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes startGlow{0%,100%{box-shadow:0 5px 22px rgba(12,2,8,.27),0 0 0 5px rgba(217,154,162,.045),0 0 22px rgba(217,154,162,.12)}50%{box-shadow:0 5px 22px rgba(12,2,8,.27),0 0 0 7px rgba(217,154,162,.08),0 0 36px rgba(217,154,162,.24)}}
+.enter-note{font-size:8px;color:rgba(247,238,228,.38);letter-spacing:.18em;text-transform:uppercase;opacity:0;transition:opacity .4s}
+.start.ready + .enter-note{opacity:1}
+.bottom-meta{position:absolute;bottom:25px;left:clamp(22px,5.2vw,78px);right:clamp(22px,5.2vw,78px);z-index:4;display:flex;justify-content:space-between;color:rgba(247,238,228,.3);font-size:8px;letter-spacing:.16em;text-transform:uppercase}
+.bottom-meta span:last-child{color:rgba(247,238,228,.42)}
+@media(max-width:760px){
+ .screen{min-height:720px;padding:18px 20px 22px}
+ .top{top:18px;left:20px;right:20px}
+ .brand-name{font-size:17px}.brand-mark{width:26px;height:26px}
+ .chapter-indicator{display:none}
+ .scene{padding:95px 16px 150px}
+ .main-copy{margin-top:-7vh}
+ .headline{font-size:clamp(50px,10.5vw,77px)}
+ .subline{max-width:420px;font-size:12px}
+ .progression{gap:8px;margin-top:20px}.progression .word{font-size:7px;letter-spacing:.13em}.progression .dash{width:18px}
+ .signal-row{width:min(440px,93vw);display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:23px;margin-top:34px}
+ .signal{text-align:center}
+ .signal strong{font-size:17px}.signal small{font-size:8px}
+ .connector{display:none}
+ .signal:after{content:"";position:absolute;left:50%;bottom:-13px;width:18px;height:1px;background:rgba(217,154,162,.55);transform:translateX(-50%)}
+ .entry{bottom:66px}
+ .bottom-meta{left:20px;right:20px;bottom:19px;font-size:7px}
+}
+@media(max-width:420px){
+ .screen{min-height:690px}
+ .top-right{gap:12px}
+ .brand-name{font-size:16px}
+ .skip{font-size:8px}
+ .headline{font-size:48px}
+ .overline{font-size:7px;letter-spacing:.2em}
+ .overline:before,.overline:after{width:19px}
+ .subline{font-size:11px;max-width:310px;margin-top:18px}
+ .progression{gap:6px;margin-top:17px}.progression .word{font-size:6px}.progression .dash{width:13px}
+ .signal-row{column-gap:10px;row-gap:19px;margin-top:28px}
+ .signal strong{font-size:15px}
+ .signal small{font-size:7px}
+ .start{padding:12px 23px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+ .overline,.subline,.signal,.connector,.headline .line span{opacity:1;transform:none}
+ .start{opacity:1;visibility:visible;transform:none}
+}
+</style>
+</head>
+<body>
+<main class="screen">
+  <header class="top">
+    <div class="brand"><span class="brand-mark">B</span><span class="brand-name">BriefReady</span></div>
+    <div class="top-right"><span class="chapter-indicator">An opening note · 01—04</span><button class="skip" id="skipBtn">Skip intro ↗</button></div>
+  </header>
+
+  <section class="scene" aria-label="BriefReady introduction">
+    <svg class="flow-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="threadA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8e5368" stop-opacity="0"/><stop offset=".4" stop-color="#d99aa2" stop-opacity=".85"/><stop offset=".72" stop-color="#d8bd91" stop-opacity=".6"/><stop offset="1" stop-color="#8e5368" stop-opacity="0"/></linearGradient>
+        <linearGradient id="threadB" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#d8bd91" stop-opacity="0"/><stop offset=".45" stop-color="#d8bd91" stop-opacity=".75"/><stop offset="1" stop-color="#d99aa2" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path class="glow" d="M-90 570 C180 190 340 735 600 455 S1010 110 1510 380"/>
+      <path class="stream" stroke="url(#threadA)" d="M-90 570 C180 190 340 735 600 455 S1010 110 1510 380"/>
+      <path class="stream s2" stroke="url(#threadB)" d="M-120 270 C190 650 340 90 670 350 S1040 780 1510 270"/>
+      <path class="stream s3" stroke="url(#threadA)" d="M-60 760 C240 520 400 175 700 420 S1130 630 1510 110"/>
+      <path class="stream s2" stroke="url(#threadA)" d="M-70 405 C160 55 415 195 620 500 S1100 790 1510 520"/>
+      <path class="stream" stroke="url(#threadB)" d="M-100 120 C260 400 400 800 690 530 S1090 90 1500 720"/>
+    </svg>
+    <i class="light l1"></i><i class="light l2"></i><i class="light l3"></i>
+    <div class="vignette"></div>
+    <div class="main-copy">
+      <div class="overline">A clearer way to work together</div>
+      <h1 class="headline">
+        <span class="line"><span>Good ideas</span></span>
+        <span class="line"><span>deserve <em>good work.</em></span></span>
+      </h1>
+      <p class="subline">A project begins with a thought. BriefReady helps turn that thought into a clear brief, a better match, and work that moves forward.</p>
+      <div class="progression" aria-label="Thought to brief to match">
+        <span class="word"><b>01</b> Thought</span><i class="dash"></i>
+        <span class="word"><b>02</b> Brief</span><i class="dash"></i>
+        <span class="word"><b>03</b> Match</span>
+      </div>
+    </div>
+    <div class="signal-row" aria-label="Four parts of BriefReady">
+      <div class="signal"><span class="num">01 / THE WORK</span><strong>Recruiters</strong><small>Shape the brief</small></div>
+      <span class="connector"></span>
+      <div class="signal"><span class="num">02 / THE PEOPLE</span><strong>Freelancers</strong><small>Show your strengths</small></div>
+      <span class="connector"></span>
+      <div class="signal"><span class="num">03 / THE CLARITY</span><strong>AI intelligence</strong><small>Reveal the fit</small></div>
+      <span class="connector"></span>
+      <div class="signal"><span class="num">04 / THE PULSE</span><strong>Skill market</strong><small>Read the demand</small></div>
+    </div>
+  </section>
+
+  <div class="entry">
+    <button class="start" id="startBtn">Enter BriefReady <span aria-hidden="true">→</span></button>
+    <div class="enter-note">Your next chapter starts here</div>
+  </div>
+  <footer class="bottom-meta"><span>Skills · Briefs · Talent · Opportunity</span><span>Designed by Team Yugantar</span></footer>
+</main>
+<script>
+const start = document.getElementById("startBtn");
+const skip = document.getElementById("skipBtn");
+function enterApp(){ window.parent.postMessage({ type: "briefready:intro:close" }, window.location.origin); }
+start.addEventListener("click", enterApp);
+skip.addEventListener("click", enterApp);
+
+// The opening is paced as one short sequence: the entry action appears at ~8 seconds.
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduced) {
+  start.classList.add("ready");
+} else {
+  window.setTimeout(() => start.classList.add("ready"), 8000);
+}
+</script>
+</body>
+</html>

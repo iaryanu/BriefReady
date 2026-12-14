@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type ApiResult<T> = T & { error?: string };
 type LocalUser = { id: string; email: string; user_metadata: { full_name: string; role: 'recruiter' | 'freelancer' } };
@@ -44,8 +44,15 @@ function readAccounts(): Array<{ email: string; name: string; role: 'recruiter' 
 
 export default function LegacyApp() {
   const [bootError, setBootError] = useState('');
+  const [showIntro, setShowIntro] = useState(true);
+  const introFrame = useRef<HTMLIFrameElement | null>(null);
   useEffect(() => {
     let disposed = false;
+    const handleIntroMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== introFrame.current?.contentWindow || event.data?.type !== 'briefready:intro:close') return;
+      setShowIntro(false);
+    };
+    window.addEventListener('message', handleIntroMessage);
     const request = async <T,>(path: string, body: Record<string, unknown>): Promise<ApiResult<T>> => {
       const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const result = await response.json().catch(() => ({}));
@@ -99,7 +106,11 @@ export default function LegacyApp() {
       } catch (error) { setBootError(error instanceof Error ? error.message : 'Could not start BriefReady.'); }
     };
     void boot();
-    return () => { disposed = true; delete window.briefReadyBackend; };
+    return () => {
+      disposed = true;
+      delete window.briefReadyBackend;
+      window.removeEventListener('message', handleIntroMessage);
+    };
   }, []);
-  return <><div className="ambient-sky" aria-hidden="true"><canvas id="ambient-rings-canvas" /></div><div id="app" aria-live="polite" /><div id="toast-root" className="toast-root" aria-live="polite" aria-atomic="true" />{bootError ? <div role="alert" className="fixed bottom-4 left-4 z-50 rounded-xl border border-red-300/30 bg-red-950/90 px-4 py-3 text-sm text-red-100">{bootError}</div> : null}</>;
+  return <><div className="ambient-sky" aria-hidden="true"><canvas id="ambient-rings-canvas" /></div><div id="app" aria-live="polite" /><div id="toast-root" className="toast-root" aria-live="polite" aria-atomic="true" />{showIntro ? <div className="briefready-intro-overlay" role="dialog" aria-label="BriefReady introduction" aria-modal="true"><iframe ref={introFrame} title="BriefReady introduction" src="/legacy/intro.html" /></div> : null}{bootError ? <div role="alert" className="fixed bottom-4 left-4 z-50 rounded-xl border border-red-300/30 bg-red-950/90 px-4 py-3 text-sm text-red-100">{bootError}</div> : null}</>;
 }

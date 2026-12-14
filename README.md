@@ -109,3 +109,8 @@ public/legacy/
 - This build does not provide server-side user authentication, shared persistence, or multi-device project sync.
 - The AI routes are public endpoints in this database-free prototype. Add suitable rate limiting/abuse protection before exposing the API to significant public traffic.
 - Project completeness is recalculated server-side; the 75% rule cannot be bypassed by editing the browser UI.
+
+
+## Cinematic intro
+
+The app opens with the 8-second BriefReady intro at `/legacy/intro.html`. The intro is displayed above the existing public landing page; **Enter BriefReady** and **Skip intro** both dismiss it and reveal the existing app. The original landing page, role demos, authentication flow, and workspace routes remain in place.

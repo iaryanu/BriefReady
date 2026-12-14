@@ -1338,3 +1338,36 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
   .freelancer-rec-side { align-items:flex-start; flex-direction:column; }
   .freelancer-rec-side .btn { width:100%; justify-content:center; }
 }
+
+
+/* BriefReady introduction: isolated full-screen opening, removed on Enter or Skip. */
+.briefready-intro-overlay{
+  position:fixed;inset:0;z-index:1000;overflow:hidden;
+  background:#260b18;isolation:isolate;
+}
+.briefready-intro-overlay iframe{
+  display:block;width:100%;height:100%;border:0;background:#260b18;
+}
+
+/* Small finishing pass — keeps the existing burgundy design and page structure. */
+.public-nav{min-height:78px}
+.public-nav-actions .btn,.landing-role-actions .btn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease}
+.landing-role-actions .btn:hover{transform:translateY(-2px)}
+.demo-window{border-color:rgba(232,201,155,.25);box-shadow:0 25px 66px rgba(0,0,0,.24)}
+.demo-window-top{background:rgba(255,255,255,.018)}
+.manual-card,.flow-card,.principle-grid article,.team-grid>div{
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.manual-card:hover,.flow-card:hover,.principle-grid article:hover,.team-grid>div:hover{
+  border-color:rgba(232,201,155,.34);
+}
+.app-shell .panel,.app-shell .metric-card,.app-shell .request-card,.app-shell .quick-action{
+  border-color:rgba(208,189,184,.25);
+}
+.nav-item,.tab,.icon-btn,.btn{transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.page-heading{gap:18px}
+.panel-head{row-gap:8px}
+@media(max-width:640px){
+  .public-nav{min-height:70px}
+  .landing-role-actions .btn{min-height:46px}
+}
