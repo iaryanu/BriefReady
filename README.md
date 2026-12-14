@@ -72,3 +72,10 @@ npm run dev
 - Mobile homepage at 390px had no horizontal document overflow.
 - The browser harness used a mocked demo-session bridge and local seed data. It did **not** verify live Supabase reads/writes, Gemini API calls, or a Vercel deployment.
 - A full Next.js production build was not completed because `npm install` timed out while accessing the package registry; dependencies were not available in the working environment.
+## Intro navigation fix
+
+- Skip Intro and Enter BriefReady both close only the cinematic intro overlay.
+- Closing the intro reveals the public homepage; it does not open a recruiter or freelancer workspace.
+- A previously saved shared-demo session is no longer automatically restored during page boot. Visitors must explicitly choose a demo from the homepage.
+- The legacy script query string was bumped to reduce stale-browser-cache issues.
+

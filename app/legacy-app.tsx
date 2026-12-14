@@ -82,11 +82,12 @@ export default function LegacyApp() {
     };
     const boot = async () => {
       try {
-        await loadScript('briefready-legacy-app', '/legacy/app.js?v=round3-skill-quality-20261214');
+        await loadScript('briefready-legacy-app', '/legacy/app.js?v=round3-home-after-intro-20261214');
         await loadScript('briefready-legacy-rings', '/legacy/rings.js');
         if (disposed) return;
-        const { user } = await window.briefReadyBackend?.auth.getSession() || { user: null };
-        if (user) window.dispatchEvent(new CustomEvent('briefready:restore-session', { detail: { user } }));
+        // Always leave visitors on the public homepage after the intro closes.
+        // Do not silently restore a prior demo session here: entering a demo must
+        // happen only after the visitor explicitly chooses a recruiter/freelancer action.
       } catch (error) { setBootError(error instanceof Error ? error.message : 'Could not start BriefReady.'); }
     };
     void boot();
