@@ -1,116 +1,39 @@
-# BriefReady — Next.js + React + Gemini (No Database)
+# BriefReady — Supabase-connected demo build
 
-BriefReady is the existing HTML/CSS/JavaScript prototype upgraded into a Next.js App Router + React + TypeScript application. The existing visual design, maroon theme, animated rings, marketplace screens, team cards, skills, sample data and 75% project completeness rule are retained. The legacy UI is mounted as a client-side React component so the original experience is not lost in a rushed redesign.
+This build keeps the existing Next.js shell, legacy UI, burgundy visual system, cinematic intro and Gemini brief-analysis flow. It adds server-mediated Supabase demo sessions and cross-device workspace persistence.
 
-## Stack
+## Supabase setup
 
-- **Next.js App Router + React + TypeScript** — app shell and server-side API routes.
-- **Tailwind CSS 4** — available for future component-level styling; existing CSS design is retained.
-- **Gemini API (`@google/genai`)** — request summarisation, missing-detail checks, ambiguity flags, clarifying questions and pre-publish review.
-- **Vercel** — deployment target. Gemini calls run through Next.js route handlers.
-- **No Supabase. No database. No external auth provider.**
+1. Keep the existing initial schema and seed data already run in your Supabase project.
+2. Run `supabase_demo_workspace_migration.sql` once in Supabase SQL Editor. It creates the private JSON workspace table used to preserve the current legacy demo workspace without exposing privileged writes to browser clients.
+3. In Vercel → Project → Settings → Environment Variables, add:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (kept for the project configuration; privileged writes are server-side)
+   - `SUPABASE_SERVICE_ROLE_KEY` (**server-only; do not prefix with NEXT_PUBLIC_ and do not commit it**)
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL` (optional)
+4. Redeploy after adding/changing variables.
 
-## Important data behaviour (read this)
+The service-role key is used only inside Next.js route handlers. It bypasses RLS, so it must never be sent to the browser or committed to GitHub. Demo session routes validate the fixed shared demo IDs before loading/saving workspace state. Individual freelancer demos never call Supabase.
 
-This version is intentionally database-free. Projects, profiles, proposals, comments, likes, saved items and local demo accounts are stored in the visitor's browser using `localStorage`. They persist in that browser but **are not shared between different users/devices and can be cleared with browser data**. A project published by one visitor will not automatically appear on another visitor's device. This is a front-end prototype, not a shared multi-user production marketplace.
+## Demo account behaviour
 
-The local sign-up/sign-in screen only creates a browser profile to let the demo switch recruiter/freelancer workspaces. It is not secure authentication: passwords are not verified by a server and must not be treated as real account security. Use the single demo entry for demonstrations.
+- Shared recruiter and freelancer demo buttons resolve the existing `demo_accounts` records. Both visitors use the same underlying profile/workspace, so changes sync across devices.
+- `Create my own freelancer demo` creates an `individual_demo` profile and a random access code. The code is shown once; save it. `Already have an access code?` restores that profile on another device.
+- Workspace snapshots are stored in `demo_workspace_state` by profile ID. This is a compatibility layer for the existing legacy app data model. The main normalized tables remain the source of the seeded community data; the current legacy workspace screens are being migrated to normalized records incrementally.
 
-## Requirements
+## Existing AI behaviour
 
-- Node.js 22 or newer
-- npm
-- A Gemini API key from Google AI Studio
+`GEMINI_API_KEY` remains the brief-analysis key. The homepage now describes resume-to-profile as **coming soon**. It is planned only and is not implemented in this build. When implemented, it will use the separate `GEMINI_` environment variable requested for resume extraction, and users will review extracted details before saving. When implemented, it will use the separate `GEMINI_` environment variable requested for resume extraction, and users will review extracted details before saving.
 
-## Run locally
+## Local run
 
 ```bash
 npm install
 cp .env.example .env.local
-```
-
-Put your Gemini key in `.env.local`:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Then run:
-
-```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+## Important scope note
 
-## Gemini features
-
-### Request analysis
-
-When a user analyses the original client request:
-
-1. The existing local evidence analyser preserves source quotes and identifies confirmed/unclear/missing information.
-2. The browser sends the original request to `POST /api/ai/analyze`.
-3. The server calls Gemini to create a concise factual summary, identify missing details and ambiguities, and suggest clarifying questions.
-4. Gemini does not invent project requirements or rewrite the source text.
-
-### Before publishing
-
-1. The app checks eight required project fields.
-2. At least **6 of 8 fields (75%)** must be completed.
-3. `POST /api/projects` repeats this check on the server, so bypassing the disabled browser button does not bypass the gate.
-4. Gemini reviews the original request and structured fields for remaining gaps, contradictions, vague details and scope risks.
-5. The returned project is saved to this browser's `localStorage` only after the Gemini review succeeds.
-
-Gemini flags gaps; it does not silently fill them. The user remains responsible for checking the final brief.
-
-## Deploy to Vercel
-
-1. Extract this ZIP and open the project folder.
-2. Commit the folder contents to a GitHub repository. Do not commit `.env.local`.
-3. In Vercel, choose **Add New → Project** and import that GitHub repository.
-4. Keep the framework preset as **Next.js** and root directory as the project root.
-5. In **Project Settings → Environment Variables**, add:
-   - `GEMINI_API_KEY` — required
-   - `GEMINI_MODEL` — optional; defaults to `gemini-3.5-flash-lite`
-6. Deploy. No Supabase project, database, SQL setup, or separate backend deployment is required.
-
-After changing environment variables, redeploy the Vercel project.
-
-## API routes
-
-- `POST /api/ai/analyze` — Gemini request summary and gap review.
-- `POST /api/projects` — server-side 75% completeness validation and Gemini pre-publish review. Returns a reviewed project to the browser; it does not save it to a server database.
-
-## Project structure
-
-```text
-app/
-  api/
-    ai/analyze/route.ts
-    projects/route.ts
-  globals.css
-  layout.tsx
-  legacy-app.tsx
-  legacy.css
-  page.tsx
-lib/
-  gemini.ts
-public/legacy/
-  app.js
-  rings.js
-.env.example
-```
-
-## Security and limitations
-
-- `GEMINI_API_KEY` is read only by server-side code. Never add it to a `NEXT_PUBLIC_` variable or browser JavaScript.
-- This build does not provide server-side user authentication, shared persistence, or multi-device project sync.
-- The AI routes are public endpoints in this database-free prototype. Add suitable rate limiting/abuse protection before exposing the API to significant public traffic.
-- Project completeness is recalculated server-side; the 75% rule cannot be bypassed by editing the browser UI.
-
-
-## Cinematic intro
-
-The app opens with the 8-second BriefReady intro at `/legacy/intro.html`. The intro is displayed above the existing public landing page; **Enter BriefReady** and **Skip intro** both dismiss it and reveal the existing app. The original landing page, role demos, authentication flow, and workspace routes remain in place.
+This build connects demo identity and the current workspace snapshot to Supabase so the shared demo and personal freelancer demo can persist across devices. It does not yet implement the full production authentication model, normalized CRUD for every marketplace entity, resume extraction, or a full end-to-end test against your live Supabase project. Those must be verified and completed before treating this as a production marketplace.

@@ -17,6 +17,7 @@ type BriefReadyBackend = {
   listProjects: () => Promise<ApiResult<{ projects: Record<string, unknown>[] }>>;
   loadWorkspace: () => Promise<ApiResult<{ workspace: Record<string, unknown> | null }>>;
   saveWorkspace: (workspace: Record<string, unknown>) => Promise<ApiResult<{ ok: boolean }>>;
+  createDemoSession: (input: { mode: 'shared'; role: 'recruiter' | 'freelancer' } | { mode: 'create-freelancer'; name: string } | { mode: 'restore'; accessToken: string }) => Promise<ApiResult<{ profileId: string; name: string; role: 'recruiter' | 'freelancer'; accessToken: string; accessCode?: string; shared: boolean }>>;
 };
 
 declare global { interface Window { briefReadyBackend?: BriefReadyBackend } }
@@ -36,12 +37,7 @@ function loadScript(id: string, src: string) {
   });
 }
 
-const ACCOUNT_KEY = 'briefready.local.accounts.v1';
-const SESSION_KEY = 'briefready.local.session.v1';
-function readAccounts(): Array<{ email: string; name: string; role: 'recruiter' | 'freelancer' }> {
-  try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || '[]'); } catch { return []; }
-}
-
+const SESSION_KEY = 'briefready.supabase.demo.session.v1';
 export default function LegacyApp() {
   const [bootError, setBootError] = useState('');
   const [showIntro, setShowIntro] = useState(true);
@@ -59,42 +55,30 @@ export default function LegacyApp() {
       if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
       return result as ApiResult<T>;
     };
-    const localUser = (account: { email: string; name: string; role: 'recruiter' | 'freelancer' }): LocalUser => ({
-      id: `local-${btoa(account.email).replace(/[^a-z0-9]/gi, '').slice(0, 24)}`,
-      email: account.email,
-      user_metadata: { full_name: account.name, role: account.role },
-    });
+    const sessionRequest = async (input: Record<string, unknown>) => { const result = await request<{ profileId: string; name: string; role: 'recruiter' | 'freelancer'; accessToken: string; accessCode?: string; shared: boolean }>('/api/demo/session', input); if (input.mode !== 'restore') localStorage.setItem(SESSION_KEY, result.accessToken); return result; };
+    const sessionUser = (session: { profileId: string; name: string; role: 'recruiter' | 'freelancer' }) => ({ id: session.profileId, email: `${session.role}@briefready.demo`, user_metadata: { full_name: session.name, role: session.role } });
     window.briefReadyBackend = {
       configured: true,
       auth: {
-        signUp: async ({ email, name, role }) => {
-          const normalEmail = email.trim().toLowerCase();
-          const accounts = readAccounts();
-          if (accounts.some((account) => account.email === normalEmail)) return { user: null, session: null, error: 'A local profile with this email already exists. Sign in instead.' };
-          const account = { email: normalEmail, name: name.trim(), role };
-          localStorage.setItem(ACCOUNT_KEY, JSON.stringify([...accounts, account]));
-          const user = localUser(account); localStorage.setItem(SESSION_KEY, JSON.stringify(account));
-          return { user, session: { local: true }, error: null };
+        signUp: async ({ name, role }) => {
+          if (role !== 'freelancer') return { user: null, session: null, error: 'New individual demo accounts are currently freelancer accounts.' };
+          try { const result = await sessionRequest({ mode: 'create-freelancer', name }); localStorage.setItem(SESSION_KEY, result.accessToken); return { user: sessionUser(result), session: { accessToken: result.accessToken, accessCode: result.accessCode }, error: null }; }
+          catch (error) { return { user: null, session: null, error: error instanceof Error ? error.message : 'Could not create demo account.' }; }
         },
-        signIn: async ({ email }) => {
-          const normalEmail = email.trim().toLowerCase();
-          const account = readAccounts().find((item) => item.email === normalEmail);
-          if (!account) return { user: null, session: null, error: 'No local profile found. Create one or use the demo.' };
-          localStorage.setItem(SESSION_KEY, JSON.stringify(account));
-          return { user: localUser(account), session: { local: true }, error: null };
-        },
+        signIn: async () => ({ user: null, session: null, error: 'Use a demo access code or choose a shared demo account.' }),
         signOut: async () => { localStorage.removeItem(SESSION_KEY); },
         getSession: async () => {
-          try { const account = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); return { user: account ? localUser(account) : null }; }
-          catch { return { user: null }; }
+          const accessToken = localStorage.getItem(SESSION_KEY); if (!accessToken) return { user: null };
+          try { const result = await sessionRequest({ mode: 'restore', accessToken }); return { user: sessionUser(result) }; }
+          catch { localStorage.removeItem(SESSION_KEY); return { user: null }; }
         },
       },
+      createDemoSession: sessionRequest,
       analyseRequest: (originalRequest) => request<{ summary: string; missingDetails: string[]; unclearDetails: string[]; clarifyingQuestions: string[]; riskFlags: string[] }>('/api/ai/analyze', { originalRequest }),
       publishProject: (payload) => request<{ project: Record<string, unknown>; aiReview: Record<string, unknown> }>('/api/projects', payload),
-      // Published briefs and workspace data remain in this browser's localStorage.
       listProjects: async () => ({ projects: [] }),
-      loadWorkspace: async () => ({ workspace: null }),
-      saveWorkspace: async () => ({ ok: true }),
+      loadWorkspace: async () => { const token = localStorage.getItem(SESSION_KEY); if (!token) return { workspace: null }; const response = await fetch('/api/demo/workspace', { headers: { 'x-briefready-session': token }, cache: 'no-store' }); const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Could not load workspace.'); return result; },
+      saveWorkspace: async (workspace) => { const token = localStorage.getItem(SESSION_KEY); if (!token) throw new Error('Demo session expired.'); const response = await fetch('/api/demo/workspace', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-briefready-session': token }, body: JSON.stringify(workspace) }); const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Could not save workspace.'); return result; },
     };
     const boot = async () => {
       try {
