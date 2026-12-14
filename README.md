@@ -1,30 +1,56 @@
-# BriefReady — Supabase-connected demo build
+# BriefReady — Round 3 Improvements 2 & 3
 
-This build keeps the existing Next.js shell, legacy UI, burgundy visual system, cinematic intro and Gemini brief-analysis flow. It adds server-mediated Supabase demo sessions and cross-device workspace persistence.
+This build is based on the latest `BriefReady_Icon_Alignment_Fix` source and keeps the existing burgundy visual system, cinematic intro, existing Smart Brief Completion flow, resume-to-profile onboarding, and 75% publication rule.
 
-## Supabase setup
+## What's included in this update
 
-1. Keep the existing initial schema and seed data already run in your Supabase project.
-2. Run `supabase_demo_workspace_migration.sql` once in Supabase SQL Editor. It creates the private JSON workspace table used to preserve the current legacy demo workspace without exposing privileged writes to browser clients.
-3. In Vercel → Project → Settings → Environment Variables, add:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (kept for the project configuration; privileged writes are server-side)
-   - `SUPABASE_SERVICE_ROLE_KEY` (**server-only; do not prefix with NEXT_PUBLIC_ and do not commit it**)
-   - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (optional)
-4. Redeploy after adding/changing variables.
+### Improvement 2 — Explainable Skill Matching
 
-The service-role key is used only inside Next.js route handlers. It bypasses RLS, so it must never be sent to the browser or committed to GitHub. Demo session routes validate the fixed shared demo IDs before loading/saving workspace state. Individual freelancer demos never call Supabase.
+- Recruiter workspace: **Hiring Space** compares freelancer profiles against a recruiter-selected active brief.
+- Freelancer workspace: **Skill Match** compares the freelancer's listed skills against open briefs.
+- Both views show matched skills, missing skills, an overlap percentage, and portfolio examples/links where present.
+- Matching uses basic exact skill-name overlap. It is not AI scoring and does not measure proficiency, availability, work quality or suitability. Synonyms and naming variations may not match automatically.
+- Profile skill lists are editable and can be used for basic matching without a portfolio project. Portfolio evidence is shown separately as context.
 
-## Demo account behaviour
+### Improvement 3 — Project Quality Score
 
-- Shared recruiter and freelancer demo buttons resolve the existing `demo_accounts` records. Both visitors use the same underlying profile/workspace, so changes sync across devices.
-- `Create my own freelancer demo` creates an `individual_demo` profile and a random access code. The code is shown once; save it. `Already have an access code?` restores that profile on another device.
-- Workspace snapshots are stored in `demo_workspace_state` by profile ID. This is a compatibility layer for the existing legacy app data model. The main normalized tables remain the source of the seeded community data; the current legacy workspace screens are being migrated to normalized records incrementally.
+- Shown beside the structured brief fields before publication, and in the published brief details.
+- Weighted categories: Requirement clarity 20%; Deliverable completeness 20%; Technical details 15%; Deadline information 15%; Budget information 15%; Acceptance criteria 15%.
+- The score is advisory. It never blocks publication and the recruiter makes the final decision.
+- The existing separate publication requirement remains unchanged: at least 6 of 8 structured fields (75%).
+- The score is calculated by deterministic client-side field heuristics, not Gemini. Long or keyword-heavy text can score higher than its real-world quality deserves; use it as a prompt for review, not a formal quality guarantee.
 
-## Existing AI behaviour
+### Homepage and UI polish
 
-`GEMINI_API_KEY` remains the brief-analysis key. The homepage now describes resume-to-profile as **coming soon**. It is planned only and is not implemented in this build. When implemented, it will use the separate `GEMINI_` environment variable requested for resume extraction, and users will review extracted details before saving. When implemented, it will use the separate `GEMINI_` environment variable requested for resume extraction, and users will review extracted details before saving.
+- Updated Quick Demo Manual and four-step flow to describe the quality score and skill matching.
+- Updated the “Clarity you can trace” cards with both new features.
+- Updated terminology from “verified skills” to “skills on profile” where the matching is self-reported.
+- Made profile skills directly editable.
+- Preserved the icon-centering CSS and added/retained consistent centered SVG treatment in square icon containers.
+- Duplicate identical toast notifications are suppressed while the first matching toast is visible. This prevents repeated identical messages from stacking; it does not prevent duplicate network/API requests.
+- Bumped the legacy script query string to reduce the chance of an old cached script being loaded after deployment.
+
+## Current data and architecture limitations
+
+- The skill marketplace currently renders a local seeded demo set of 15 recruiters, 15 freelancers and 15 sample projects. The previously seeded Supabase community rows (50 recruiters, 50 freelancers, 100 portfolio projects and 50 briefs) are **not yet loaded by the current marketplace UI**.
+- The legacy `listProjects()` bridge currently returns an empty project array. Shared demo changes are persisted as a workspace JSON snapshot in `demo_workspace_state`; this is a compatibility layer, not normalized CRUD across all marketplace tables.
+- The project quality assessment is calculated in the browser and passed to the projects API as part of the project payload. It is not independently recalculated/validated server-side yet.
+- New individual freelancer demo profiles are local-browser-only by design. They do not sync to Supabase or another device. Clearing browser site data can remove them. The current local-profile flow assigns a profile-specific storage key but does not yet provide a polished “resume my last local profile” selection on future visits.
+- A recruiter profile editor was discussed previously but is not part of this Round 3 update; it still needs its own agreed field set and implementation.
+- Shared demo cross-device persistence still needs a real live test with your Supabase project and two separate browsers/devices.
+
+## Environment variables
+
+Use the same variables already described in `.env.example`:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only; never prefix with `NEXT_PUBLIC_`)
+- `GEMINI_API_KEY` (existing brief analysis/review)
+- `GEMINI_MODEL` (optional)
+- `GEMINI_` (separate server-only resume extraction key, as requested)
+
+Never commit real secrets to GitHub. Add/update environment variables in Vercel and redeploy.
 
 ## Local run
 
@@ -34,16 +60,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-## Important scope note
+## Verification performed for this update
 
-This build connects demo identity and the current workspace snapshot to Supabase so the shared demo and personal freelancer demo can persist across devices. It does not yet implement the full production authentication model, normalized CRUD for every marketplace entity, resume extraction, or a full end-to-end test against your live Supabase project. Those must be verified and completed before treating this as a production marketplace.
-
-## Freelancer profile onboarding
-
-The individual freelancer demo now offers two profile setup paths:
-- **Fetch from resume:** upload a PDF (up to 8 MB). The server sends the PDF to Gemini using the separate `GEMINI_` environment variable and returns an editable profile draft.
-- **Enter manually:** complete the same profile fields without AI.
-
-The user must review and submit the profile before it is saved. The uploaded PDF is not persisted. The individual freelancer demo profile is stored in that browser's local storage only; it is not written to Supabase or synced to another device.
-
-Configure `GEMINI_` in Vercel as a server-only environment variable with the separate resume-extraction key. Existing brief analysis continues to use `GEMINI_API_KEY`. After adding/changing environment variables, redeploy the app.
+- `node --check public/legacy/app.js` passed.
+- Chromium browser harness loaded the public homepage without JavaScript exceptions.
+- Homepage displayed six Quick Demo Manual cards and six “Why BriefReady” feature cards.
+- Recruiter Hiring Space rendered 15 local seeded freelancer profiles in the test harness.
+- Freelancer Skill Match rendered 15 locally seeded open briefs in the test harness.
+- Profile editor displayed an editable text input for skills.
+- Project Quality Score updated live from field edits; a complete test brief returned 100/100 and displayed all six categories.
+- Mobile homepage at 390px had no horizontal document overflow.
+- The browser harness used a mocked demo-session bridge and local seed data. It did **not** verify live Supabase reads/writes, Gemini API calls, or a Vercel deployment.
+- A full Next.js production build was not completed because `npm install` timed out while accessing the package registry; dependencies were not available in the working environment.

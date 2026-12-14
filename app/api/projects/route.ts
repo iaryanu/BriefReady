@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
       brief: String(body?.brief || '').slice(0, 30000), checklist: Array.isArray(body?.checklist) ? body.checklist.slice(0, 30) : [],
       questions: [...new Set([...(Array.isArray(body?.questions) ? body.questions : []), ...aiReview.clarifyingQuestions])].filter((value) => typeof value === 'string').slice(0, 20),
       tags: requiredSkills, requiredSkills, detailFields: fields, completeness, budget: fields.budget || 'To be discussed', aiReview,
+      qualityAssessment: body?.qualityAssessment && typeof body.qualityAssessment === 'object' ? body.qualityAssessment : null,
     };
     return NextResponse.json({ project, aiReview }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
