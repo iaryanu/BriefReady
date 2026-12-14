@@ -82,7 +82,7 @@ export default function LegacyApp() {
     };
     const boot = async () => {
       try {
-        await loadScript('briefready-legacy-app', '/legacy/app.js');
+        await loadScript('briefready-legacy-app', '/legacy/app.js?v=local-profile-onboarding-20261214');
         await loadScript('briefready-legacy-rings', '/legacy/rings.js');
         if (disposed) return;
         const { user } = await window.briefReadyBackend?.auth.getSession() || { user: null };
