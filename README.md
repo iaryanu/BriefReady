@@ -37,3 +37,13 @@ npm run dev
 ## Important scope note
 
 This build connects demo identity and the current workspace snapshot to Supabase so the shared demo and personal freelancer demo can persist across devices. It does not yet implement the full production authentication model, normalized CRUD for every marketplace entity, resume extraction, or a full end-to-end test against your live Supabase project. Those must be verified and completed before treating this as a production marketplace.
+
+## Freelancer profile onboarding
+
+The individual freelancer demo now offers two profile setup paths:
+- **Fetch from resume:** upload a PDF (up to 8 MB). The server sends the PDF to Gemini using the separate `GEMINI_` environment variable and returns an editable profile draft.
+- **Enter manually:** complete the same profile fields without AI.
+
+The user must review and submit the profile before it is saved. The uploaded PDF is not persisted. The individual freelancer demo profile is stored in that browser's local storage only; it is not written to Supabase or synced to another device.
+
+Configure `GEMINI_` in Vercel as a server-only environment variable with the separate resume-extraction key. Existing brief analysis continues to use `GEMINI_API_KEY`. After adding/changing environment variables, redeploy the app.

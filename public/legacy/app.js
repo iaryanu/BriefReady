@@ -167,7 +167,7 @@ function renderLanding(){return `<div class="public-shell">
   <details class="principle-card"><summary><div class="principle-icon">${icon('shield',20)}</div><h3>Evidence, not guesses</h3><span class="expand-hint">Click to read more</span></summary><p>Every confirmed or unclear point is checked against the client’s original wording. BriefReady keeps source evidence visible so a polished AI summary does not quietly turn assumptions into requirements. If a detail is not supported, it should remain a question.</p></details>
   <details class="principle-card"><summary><div class="principle-icon">${icon('clipboard',20)}</div><h3>Useful outputs</h3><span class="expand-hint">Click to read more</span></summary><p>Get an editable project brief, a deliverables checklist and prioritised questions for the client. These outputs help both sides understand what is included, what still needs a decision and what should be agreed before work begins.</p></details>
   <details class="principle-card"><summary><div class="principle-icon">${icon('users',20)}</div><h3>One clear picture</h3><span class="expand-hint">Click to read more</span></summary><p>Keep the scope, confirmed details, unclear points and open questions together in one reviewable place. Recruiters can refine the request while freelancers can judge the opportunity using clearer expectations instead of guesswork.</p></details>
-<details class="principle-card"><summary><div class="principle-icon">${icon('file',20)}</div><h3>Build your profile from a resume</h3><span class="expand-hint">Coming soon · planned feature</span></summary><p>Freelancers will be able to upload a PDF resume and use a separate Gemini-powered extraction flow to prepare a profile draft covering skills, education, experience, projects and certifications. You will review and edit every extracted detail before anything is saved. This feature is planned and is not available in the current demo yet.</p></details>
+<details class="principle-card"><summary><div class="principle-icon">${icon('file',20)}</div><h3>Build your profile from a resume</h3><span class="expand-hint">Available in the freelancer demo</span></summary><p>Start a personal freelancer demo by uploading a PDF resume for a separate Gemini-powered extraction, or enter your details manually. Gemini prepares a draft covering skills, education, experience, projects and certifications. You review and edit every detail before saving. Your individual demo profile stays in this browser and is not synced to Supabase.</p></details>
 </div></section>
   <section class="team-section" id="team"><div class="team-intro"><span class="eyebrow">THE PEOPLE BEHIND THE PROTOTYPE</span><h2>Built by Team Yugantar.</h2><p>Four classmates. One shared build. We are all second-year B.Tech Artificial Intelligence & Machine Learning students at Thakur College of Engineering & Technology.</p><p class="team-hint">Hover over a profile or tap it to meet the team.</p></div><div class="team-grid team-profile-grid">
     <details class="team-member"><summary><span class="team-avatar team-avatar-krishna" aria-label="Krishna Tiwari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span><span class="team-summary-copy"><b>Krishna Tiwari</b><span>AI & ML engineering student</span><small>2nd-year AIML · TCET</small></span><span class="team-open-mark">↗</span></summary><div class="team-profile"><p>AI & ML student at TCET, interested in Python, Java and building practical projects.<br/>Work includes Leaf Lens AI, Chat Summary Analyzer, Mahim Portal and more.<br/>President of TCET's Green Club.</p><div class="team-detail-group team-skills-box"><h4>Skills</h4><div class="team-skill-list"><span>Python</span><span>C++</span><span>Team Management</span></div></div><div class="team-socials"><a href="https://github.com/KT9699" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/krishna-tiwari-4079ba386/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div></div></details>
@@ -369,7 +369,7 @@ document.addEventListener('click',event=>{
   case'show-signup':event.preventDefault();appState.authMode='signup';render();break;
   case'back-auth':appState.authMode='signin';render();break;
   case'demo-login':{const role=target.dataset.role;void (async()=>{try{const session=await window.briefReadyBackend.createDemoSession({mode:'shared',role});signIn(role,session.name,`${role}@briefready.demo`,true);appState.user.id=session.profileId;await loadRemoteProjects();}catch(error){toast(`Could not open shared demo: ${error.message}`,'error');}})();break;}
-  case'new-freelancer-demo':{const name=window.prompt('What name should appear on your freelancer demo profile?','Freelancer Demo');if(name===null)return;const localId=`local-freelancer-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;STORE_KEY=`briefready-local-demo:${localId}`;data=defaultData();data.profile={id:localId,name:name.trim()||'Freelancer Demo',bio:'',skills:[],projects:[]};data.freelancers=[...(data.freelancers||[]),cloneObject(data.profile)];signIn('freelancer',data.profile.name,'',false);appState.user.id=localId;saveData();toast('Your freelancer demo is saved only in this browser. It will not sync to other devices.');break;}
+  case'new-freelancer-demo':{openLocalFreelancerSetup();break;}
   
   case'demo-view-brief':{signIn('recruiter','Meera Shah','meera@briefready.demo');appState.createText=sampleRequest;appState.analysis=null;appState.detailId=null;appState.page='create';render();resetViewportScroll();break;}
   case'choose-role':appState.selectedRole=target.dataset.role;$$('.role-option').forEach(el=>el.classList.toggle('selected',el.dataset.role===appState.selectedRole));break;
@@ -693,6 +693,62 @@ window.addEventListener('briefready:restore-session',event=>{
 
 /* Apply seeded data changes immediately after startup. */
 if(appState.page==='overview'&&!appState.user)appState.detailFields=null;
+
+/* Local-only freelancer onboarding: resume extraction or manual entry. */
+let localProfileDraft = null;
+function openLocalFreelancerSetup(){
+  localProfileDraft={name:'',headline:'',bio:'',skills:[],experience:[],education:[],projects:[],certifications:[],links:[]};
+  showLocalFreelancerSetup('choose');
+}
+function showLocalFreelancerSetup(mode, message=''){
+  const root=$('#app'); if(!root)return;
+  const choose=mode==='choose';
+  const resume=mode==='resume';
+  const d=localProfileDraft||{};
+  root.insertAdjacentHTML('beforeend',`<div class="local-onboard-backdrop" id="local-onboard"><section class="local-onboard-card" role="dialog" aria-modal="true" aria-labelledby="local-onboard-title">
+    <button class="local-onboard-close" data-action="close-local-onboard" aria-label="Close">×</button>
+    <span class="eyebrow">YOUR FREELANCER DEMO · SAVED IN THIS BROWSER</span>
+    <h2 id="local-onboard-title">${choose?'Build your freelancer profile':resume?'Build from your resume':'Enter your profile manually'}</h2>
+    <p class="local-onboard-intro">${choose?'Start with your resume and let Gemini prepare a draft, or enter your details yourself.':resume?'Upload a PDF resume. Gemini will extract a draft for you to review and edit.':'Add your professional details below. You can edit your profile later.'}</p>
+    ${choose?`<div class="local-onboard-choices"><button class="local-onboard-choice" data-action="local-onboard-mode" data-mode="resume"><span class="local-onboard-choice-icon">✦</span><b>Fetch from resume</b><small>Upload a PDF and let Gemini extract your profile.</small></button><button class="local-onboard-choice" data-action="local-onboard-mode" data-mode="manual"><span class="local-onboard-choice-icon">✎</span><b>Enter manually</b><small>Fill in your skills, education and experience yourself.</small></button></div>`:''}
+    ${resume?`<form id="local-resume-form" class="local-onboard-form"><label class="resume-upload-zone" for="local-resume-file"><span class="local-onboard-choice-icon">⇧</span><b>Choose your resume (PDF)</b><small>PDF only · maximum 8 MB</small><input id="local-resume-file" type="file" accept="application/pdf,.pdf" required></label><div id="resume-extract-status" class="local-onboard-status">${esc(message)}</div><div class="local-onboard-actions"><button type="button" class="btn btn-secondary" data-action="local-onboard-mode" data-mode="choose">Back</button><button class="btn btn-primary" type="submit">Extract with Gemini ✦</button></div></form>`:''}
+    ${mode==='manual'||mode==='review'?`<form id="local-profile-form" class="local-onboard-form"><div class="local-profile-grid">
+      <div class="field"><label>Full name</label><input name="name" required value="${esc(d.name||'')}" placeholder="Your name"></div>
+      <div class="field"><label>Professional headline</label><input name="headline" value="${esc(d.headline||'')}" placeholder="e.g. Frontend developer"></div>
+      <div class="field local-field-wide"><label>Short bio</label><textarea name="bio" rows="3" placeholder="Introduce yourself…">${esc(d.bio||'')}</textarea></div>
+      <div class="field local-field-wide"><label>Skills</label><textarea name="skills" rows="2" placeholder="React, Python, UI design">${esc((d.skills||[]).join(', '))}</textarea><span class="hint">Separate skills with commas.</span></div>
+      <div class="field"><label>Experience</label><textarea name="experience" rows="3" placeholder="Role, organisation and what you did">${esc((d.experience||[]).join('\n'))}</textarea></div>
+      <div class="field"><label>Education</label><textarea name="education" rows="3" placeholder="Course, institution and year">${esc((d.education||[]).join('\n'))}</textarea></div>
+      <div class="field local-field-wide"><label>Projects</label><textarea name="projects" rows="3" placeholder="Project title — description — technologies">${esc((d.projects||[]).map(x=>typeof x==='string'?x:[x.title,x.description].filter(Boolean).join(' — ')).join('\n'))}</textarea></div>
+      <div class="field"><label>Certifications</label><textarea name="certifications" rows="2" placeholder="One per line">${esc((d.certifications||[]).join('\n'))}</textarea></div>
+      <div class="field"><label>Portfolio / LinkedIn / GitHub links</label><textarea name="links" rows="2" placeholder="https://… (one per line)">${esc((d.links||[]).join('\n'))}</textarea></div>
+    </div><div class="local-onboard-actions"><button type="button" class="btn btn-secondary" data-action="local-onboard-mode" data-mode="choose">Back</button><button class="btn btn-primary" type="submit">Save freelancer profile ${icon('check',14)}</button></div></form>`:''}
+    <p class="local-onboard-privacy">This is an individual local demo. Your profile is stored only in this browser and is not synced to Supabase or another device. ${resume?'The PDF is processed for extraction and is not saved as a resume file.':''}</p>
+  </section></div>`);
+}
+function localLines(value){return String(value||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean);}
+function saveLocalFreelancerProfile(form){
+  const fd=new FormData(form);const localId=`local-freelancer-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const projects=localLines(fd.get('projects')).map((line,i)=>({id:`local-project-${i}-${Date.now()}`,title:line.split(/\s+[—-]\s+/)[0]||`Project ${i+1}`,description:line,skills:[]}));
+  const profile={id:localId,name:String(fd.get('name')||'Freelancer Demo').trim(),headline:String(fd.get('headline')||'').trim(),bio:String(fd.get('bio')||'').trim(),skills:localLines(String(fd.get('skills')||'').replace(/,/g,'\n')),experience:localLines(fd.get('experience')),education:localLines(fd.get('education')),projects,certifications:localLines(fd.get('certifications')),links:localLines(fd.get('links')),createdAt:Date.now()};
+  STORE_KEY=`briefready-local-demo:${localId}`;data=defaultData();data.profile=profile;data.freelancers=[...(data.freelancers||[]),cloneObject(profile)];
+  $('#local-onboard')?.remove();signIn('freelancer',profile.name,'',false);appState.user.id=localId;saveData();toast('Your profile is saved only in this browser.');
+}
+document.addEventListener('click',event=>{
+  const target=event.target.closest('[data-action]');if(!target)return;
+  if(target.dataset.action==='local-onboard-mode'){showLocalFreelancerSetup(target.dataset.mode);}
+  if(target.dataset.action==='close-local-onboard'){$('#local-onboard')?.remove();}
+});
+document.addEventListener('submit',async event=>{
+  if(event.target.id==='local-profile-form'){event.preventDefault();saveLocalFreelancerProfile(event.target);}
+  if(event.target.id==='local-resume-form'){
+    event.preventDefault();const file=$('#local-resume-file')?.files?.[0];const status=$('#resume-extract-status');const button=event.target.querySelector('button[type="submit"]');
+    if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){if(status)status.textContent='Please select a PDF file.';return;}if(file.size>8*1024*1024){if(status)status.textContent='The PDF must be 8 MB or smaller.';return;}
+    if(button){button.disabled=true;button.textContent='Gemini is reading your resume…';}if(status)status.textContent='Extracting profile details. This may take a few seconds.';
+    try{const body=new FormData();body.append('resume',file);const response=await fetch('/api/profile/extract-resume',{method:'POST',body});const result=await response.json();if(!response.ok)throw new Error(result.error||'Resume extraction failed.');localProfileDraft={...localProfileDraft,...result,skills:result.skills||[],experience:result.experience||[],education:result.education||[],projects:result.projects||[],certifications:result.certifications||[],links:result.links||[]};showLocalFreelancerSetup('review');toast('Gemini prepared your profile draft. Review every field before saving.');}
+    catch(error){if(status)status.textContent=error.message||'Could not extract this resume.';if(button){button.disabled=false;button.textContent='Try extraction again';}}
+  }
+});
 
 /* Start on the public landing page, before sign-in. */
 render();

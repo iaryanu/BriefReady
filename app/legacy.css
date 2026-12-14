@@ -1373,3 +1373,73 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
   .public-nav{min-height:70px}
   .landing-role-actions .btn{min-height:46px}
 }
+
+/* Local freelancer onboarding and resume review */
+.local-onboard-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(24,5,14,.78);backdrop-filter:blur(9px);display:grid;place-items:center;padding:22px;overflow:auto}
+.local-onboard-card{position:relative;width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:#f8f0df;color:#32101f;border:1px solid rgba(190,151,95,.55);border-radius:22px;padding:34px;box-shadow:0 24px 90px rgba(0,0,0,.4)}
+.local-onboard-close{position:absolute;right:18px;top:15px;border:0;background:transparent;color:#55263a;font-size:30px;cursor:pointer}
+.local-onboard-card h2{font:500 clamp(27px,4vw,38px)/1.1 var(--serif);margin:10px 34px 8px 0;color:#3a1425}
+.local-onboard-intro{color:#725767;line-height:1.6;margin:0 0 22px}
+.local-onboard-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.local-onboard-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:9px;padding:23px;border:1px solid #d8c6a7;border-radius:16px;background:#fffaf0;color:#351426;cursor:pointer;transition:transform .18s,border-color .18s}
+.local-onboard-choice:hover{transform:translateY(-2px);border-color:#8b6c16}
+.local-onboard-choice b{font:600 19px var(--serif)}.local-onboard-choice small{color:#806a73;line-height:1.5}
+.local-onboard-choice-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#efe2bd;color:#765e08;font-size:22px}
+.local-onboard-form{margin-top:20px}.resume-upload-zone{display:flex;flex-direction:column;align-items:center;gap:9px;padding:30px 16px;border:1.5px dashed #b49b6c;border-radius:16px;background:#fffaf0;cursor:pointer;text-align:center}.resume-upload-zone input{max-width:100%;margin-top:7px}.resume-upload-zone small{color:#806a73}
+.local-onboard-status{min-height:24px;margin:12px 0;color:#725767;font-size:13px}.local-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.local-field-wide{grid-column:1/-1}.local-onboard-form .field input,.local-onboard-form .field textarea{width:100%;box-sizing:border-box;background:#fffaf0;border:1px solid #d8c6a7;border-radius:10px;padding:11px;color:#351426;font:inherit}.local-onboard-form .field label{display:block;margin-bottom:6px;color:#5a3546;font-size:13px;font-weight:650}.local-onboard-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.local-onboard-privacy{margin:20px 0 0;padding-top:14px;border-top:1px solid #e5d8c2;color:#897582;font-size:11px;line-height:1.5}
+@media(max-width:620px){.local-onboard-backdrop{padding:10px}.local-onboard-card{padding:25px 18px;max-height:94vh}.local-onboard-choices,.local-profile-grid{grid-template-columns:1fr}.local-field-wide{grid-column:auto}.local-onboard-actions{flex-wrap:wrap}.local-onboard-actions .btn{flex:1}}
+
+/* Consistent icon alignment: every square icon holder centers its artwork on both axes. */
+.icon-btn,
+.metric-icon,
+.brief-type-icon,
+.quick-action-icon,
+.empty-state .empty-icon,
+.flow-icon,
+.principle-icon,
+.tip-icon,
+.step-number,
+.activity-mark,
+.team-avatar,
+.local-onboard-choice-icon {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  justify-content: center;
+  line-height: 1;
+}
+.icon-btn > .icon,
+.metric-icon > .icon,
+.brief-type-icon > .icon,
+.quick-action-icon > .icon,
+.empty-state .empty-icon > .icon,
+.flow-icon > .icon,
+.principle-icon > .icon,
+.tip-icon > .icon,
+.step-number > .icon,
+.activity-mark > .icon,
+.team-avatar > svg,
+.local-onboard-choice-icon > .icon,
+.local-onboard-choice-icon > svg {
+  display: block;
+  margin: 0;
+  justify-self: center;
+  align-self: center;
+  flex: 0 0 auto;
+}
+.icon-btn > svg,
+.metric-icon > svg,
+.brief-type-icon > svg,
+.quick-action-icon > svg,
+.empty-state .empty-icon > svg,
+.flow-icon > svg,
+.principle-icon > svg,
+.tip-icon > svg,
+.step-number > svg,
+.activity-mark > svg {
+  display: block;
+  margin: 0;
+  justify-self: center;
+  align-self: center;
+  flex: 0 0 auto;
+}
