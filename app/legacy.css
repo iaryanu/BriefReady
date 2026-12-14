@@ -1343,10 +1343,12 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 /* BriefReady introduction: isolated full-screen opening, removed on Enter or Skip. */
 .briefready-intro-overlay{
   position:fixed;inset:0;z-index:1000;overflow:hidden;
-  background:#260b18;isolation:isolate;
+  background:#260b18;isolation:isolate;overscroll-behavior:none;
+  touch-action:none;
 }
 .briefready-intro-overlay iframe{
   display:block;width:100%;height:100%;border:0;background:#260b18;
+  overflow:hidden;overscroll-behavior:none;
 }
 
 /* Small finishing pass — keeps the existing burgundy design and page structure. */

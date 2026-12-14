@@ -112,5 +112,59 @@ export default function LegacyApp() {
       window.removeEventListener('message', handleIntroMessage);
     };
   }, []);
-  return <><div className="ambient-sky" aria-hidden="true"><canvas id="ambient-rings-canvas" /></div><div id="app" aria-live="polite" /><div id="toast-root" className="toast-root" aria-live="polite" aria-atomic="true" />{showIntro ? <div className="briefready-intro-overlay" role="dialog" aria-label="BriefReady introduction" aria-modal="true"><iframe ref={introFrame} title="BriefReady introduction" src="/legacy/intro.html" /></div> : null}{bootError ? <div role="alert" className="fixed bottom-4 left-4 z-50 rounded-xl border border-red-300/30 bg-red-950/90 px-4 py-3 text-sm text-red-100">{bootError}</div> : null}</>;
+
+  // Keep the homepage completely stationary while the full-screen introduction is open.
+  // Preserve the user's exact scroll position and inline styles, then restore them on Enter/Skip.
+  useEffect(() => {
+    if (!showIntro) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      htmlOverscrollBehavior: html.style.overscrollBehavior,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      bodyOverscrollBehavior: body.style.overscrollBehavior,
+      bodyTouchAction: body.style.touchAction,
+    };
+
+    // Fix the body in place so wheel, trackpad, keyboard, and touch scrolling
+    // cannot move the page behind the intro. Set width before hiding the scrollbar
+    // to avoid a horizontal layout shift.
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.width = `${html.clientWidth}px`;
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    body.style.touchAction = 'none';
+
+    const preventPageScroll = (event: Event) => event.preventDefault();
+    window.addEventListener('wheel', preventPageScroll, { passive: false });
+    window.addEventListener('touchmove', preventPageScroll, { passive: false });
+
+    return () => {
+      window.removeEventListener('wheel', preventPageScroll);
+      window.removeEventListener('touchmove', preventPageScroll);
+      html.style.overflow = previous.htmlOverflow;
+      html.style.overscrollBehavior = previous.htmlOverscrollBehavior;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.left = previous.bodyLeft;
+      body.style.width = previous.bodyWidth;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.overscrollBehavior = previous.bodyOverscrollBehavior;
+      body.style.touchAction = previous.bodyTouchAction;
+      window.scrollTo(0, scrollY);
+    };
+  }, [showIntro]);
+
+  return <><div className="ambient-sky" aria-hidden="true"><canvas id="ambient-rings-canvas" /></div><div id="app" aria-live="polite" /><div id="toast-root" className="toast-root" aria-live="polite" aria-atomic="true" />{showIntro ? <div className="briefready-intro-overlay" role="dialog" aria-label="BriefReady introduction" aria-modal="true"><iframe ref={introFrame} title="BriefReady introduction" src="/legacy/intro.html" scrolling="no" /></div> : null}{bootError ? <div role="alert" className="fixed bottom-4 left-4 z-50 rounded-xl border border-red-300/30 bg-red-950/90 px-4 py-3 text-sm text-red-100">{bootError}</div> : null}</>;
 }
